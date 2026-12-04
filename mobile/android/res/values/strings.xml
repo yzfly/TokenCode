@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TokenCode</string>
+    <string name="starting">Starting…</string>
+    <string name="stopped">TokenCode stopped.</string>
+    <string name="restart">Start again</string>
+    <string name="running">TokenCode is running on this phone</string>
+    <string name="channel">Agent</string>
+</resources>

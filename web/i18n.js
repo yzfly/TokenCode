@@ -327,7 +327,7 @@
     "Pick the service you have an account with to start.": "选择一个你有账户的服务开始。",
     "TokenCode talks to the service directly, with your own account or key.":
       "TokenCode 直接连接服务，使用你自己的账户或密钥。",
-    "DeepSeek, OpenRouter, Gemini, Kimi, Qwen…": "DeepSeek、OpenRouter、Gemini、Kimi、通义千问…",
+    "OpenRouter, Gemini, Kimi, Qwen…": "OpenRouter、Gemini、Kimi、通义千问…",
     "Do you trust the files in this folder?": "你信任这个文件夹里的文件吗？",
     "Yes, I trust this folder": "是，我信任这个文件夹", "No": "否",
     "Its AGENTS.md and project skills are loaded": "会加载其中的 AGENTS.md 和项目技能",

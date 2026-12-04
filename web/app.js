@@ -3029,7 +3029,8 @@ function welcome(still = false) {
       ["ChatGPT", "Use your ChatGPT plan", "chatgpt"],
       ["OpenAI", "API key", "openai"],
       ["Anthropic", "Claude models", "anthropic"],
-      ["More services", "DeepSeek, OpenRouter, Gemini, Kimi, Qwen…", "more"]]) {
+      ["DeepSeek", "API key", "deepseek"],
+      ["More services", "OpenRouter, Gemini, Kimi, Qwen…", "more"]]) {
       const tile = el("button", "setup-tile");
       tile.type = "button";
       tile.dataset.service = tab;

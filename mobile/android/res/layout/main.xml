@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface">
+    <WebView android:id="@+id/web" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="invisible"/>
+    <LinearLayout android:id="@+id/splash" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:background="@color/surface">
+        <ImageView android:layout_width="84dp" android:layout_height="84dp" android:src="@drawable/splash_logo" android:importantForAccessibility="no"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/app_name" android:textColor="@color/ink" android:textSize="22sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginHorizontal="32dp" android:gravity="center" android:text="@string/starting" android:textColor="@color/muted" android:textSize="14sp"/>
+        <Button android:id="@+id/restart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/restart" android:visibility="gone"/>
+    </LinearLayout>
+</FrameLayout>

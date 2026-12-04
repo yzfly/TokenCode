@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="starting">正在启动…</string>
+    <string name="stopped">TokenCode 已停止。</string>
+    <string name="restart">重新启动</string>
+    <string name="running">TokenCode 正在本机运行</string>
+    <string name="channel">智能体</string>
+</resources>
