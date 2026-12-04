@@ -347,7 +347,6 @@ pub fn trust(cwd: &Path) -> Option<bool> {
     }
 }
 
-#[allow(dead_code)] // asked by an interface the first time in a folder
 pub fn set_trust(cwd: &Path, trusted: bool) -> Result<(), String> {
     let _lock = lock().map_err(|e| e.to_string())?;
     let mut data = read_settings()?;

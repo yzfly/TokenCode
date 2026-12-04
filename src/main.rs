@@ -35,6 +35,7 @@ mod stats;
 mod suggestions;
 mod terminals;
 mod tracecmd;
+mod tui;
 mod turn;
 mod usercommands;
 mod wberror;

@@ -6,7 +6,6 @@
 //!   ~/.freehand/commands/NAME.md                 the person's own
 //!   <repository>/.freehand/commands/NAME.md      the project's, in a folder the person trusts
 
-#![allow(dead_code)] // consumed by the interactive front ends, which are not ported yet
 
 use crate::home;
 use crate::settings::git_root;

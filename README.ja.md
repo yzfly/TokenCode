@@ -6,11 +6,12 @@ Rust 製のターミナル向けコーディングエージェントです。会
 結果を会話に追記する、というループだけで動きます。Microsoft の [FreeHand](https://github.com/microsoft/FreeHand)（MIT）の
 Rust 実装で、約 3 MB の静的バイナリ 1 つにビルドされるため、サンドボックスに Python は不要です。
 
-TokenCode は現在ヘッドレス（`tokencode -p`）で動作します。対話型ターミナル UI、Web UI とそのバックグラウンドサーバー、
-`doctor`・`gc`・`update`・`check` コマンド、WebSocket による実行中の割り込みは未移植です。FreeHand の各モジュールの
-状況は `PORTING.tsv` にあります。
+`tokencode` はターミナルで対話型セッションを開き、`tokencode -p` はヘッドレスで動作し、`tokencode web` はブラウザーで
+Web UI を提供します。デスクトップアプリ用のバックグラウンドサーバー、`doctor`・`gc`・`update`・`check` コマンド、
+WebSocket による実行中の割り込みは未移植です。FreeHand の各モジュールの状況は `PORTING.tsv` にあります。
 
 ```
+tokencode                           # 対話型セッション（`tokencode "task"` で最初のメッセージを送信。-c、--resume も可）
 tokencode -p "task"                 # 新しいセッション。経過は stderr、最終回答は stdout
 tokencode -p "task" --json          # stdout に 1 行 1 JSON イベント、最後に result 行
 tokencode -c -p "next"              # このディレクトリで最後に開始したセッションへの次のメッセージ

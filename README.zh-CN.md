@@ -6,10 +6,12 @@
 它是微软 [FreeHand](https://github.com/microsoft/FreeHand)（MIT）的 Rust 实现，构建产物是一个约 3 MB 的静态二进制，
 沙箱里不需要 Python 就能运行。
 
-TokenCode 目前以无界面方式运行（`tokencode -p`）。交互式终端界面、网页界面及其后台服务、`doctor`、`gc`、`update`、
-`check` 四个命令，以及通过 WebSocket 的中途插话尚未移植；`PORTING.tsv` 记录了 FreeHand 每个模块的状态。
+`tokencode` 在终端里打开交互式会话，`tokencode -p` 以无界面方式运行，`tokencode web` 在浏览器里提供网页界面。
+供桌面应用使用的网页后台服务、`doctor`、`gc`、`update`、`check` 四个命令，以及通过 WebSocket 的中途插话尚未移植；
+`PORTING.tsv` 记录了 FreeHand 每个模块的状态。
 
 ```
+tokencode                           # 交互式会话（`tokencode "task"` 先发一条消息；可加 -c、--resume）
 tokencode -p "task"                 # 新会话；过程输出到 stderr，最终回复输出到 stdout
 tokencode -p "task" --json          # stdout 每行一个 JSON 事件，以 result 行结束
 tokencode -c -p "next"              # 给本目录最近一次会话发下一条消息

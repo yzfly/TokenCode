@@ -52,7 +52,8 @@ class Side:
                 subprocess.run(["git", *args], cwd=self.work, check=True)
             (self.work / "README.md").write_text("hello\n")
             subprocess.run(["git", "add", "."], cwd=self.work, check=True)
-            subprocess.run(["git", "commit", "-q", "-m", "first"], cwd=self.work, check=True)
+            fixed = {**os.environ, "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z"}
+            subprocess.run(["git", "commit", "-q", "-m", "first"], cwd=self.work, check=True, env=fixed)
         self.srv = diff.Scripted(script)
         cfg = {"api_base": self.srv.url, "api_key_env": KEY_ENV, "auth": "api_key", "model": "fake",
                "session_titles": "off", **(settings or {})}

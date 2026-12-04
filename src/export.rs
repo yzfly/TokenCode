@@ -232,7 +232,7 @@ pub fn timeline(dir: &Path) -> Vec<Entry> {
 }
 
 /// The command's full output from its output file, without the `$ command` line the file starts with.
-fn bash_output(entry: &ToolEntry) -> String {
+pub fn bash_output(entry: &ToolEntry) -> String {
     let Some(result) = &entry.result else { return String::new() };
     let Some(text) = read_lossy(Path::new(&pystr(&result["output"]))) else { return String::new() };
     match entry.args.get("command").and_then(Value::as_str).map(|c| format!("$ {c}\n")) {
