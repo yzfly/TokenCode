@@ -128,6 +128,9 @@ fn start_screen(app: &mut App) {
     }
     let workdir = cfg.text("workdir").map(PathBuf::from).unwrap_or_else(|| app.cwd.clone());
     app.thread.banner(crate::cli::VERSION, &about.join(" · "), &short_path(&workdir));
+    if let Some(problem) = settings::credentials_problem(&app.cfg) {
+        app.thread.notice(&problem, Style::role(style::Role::Warn));
+    }
     if !app.resumed {
         return;
     }

@@ -138,6 +138,7 @@ pub fn run(app: &mut App, text: &str) -> Option<()> {
     }
     let arg = text[cmd.len()..].trim().to_string();
     match cmd.as_str() {
+        "/quit" if app.busy => app.stop_and_quit(),
         "/quit" => app.quit = true,
         "/help" => help(app),
         "/model" => model(app, &arg),

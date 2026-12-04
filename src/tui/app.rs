@@ -428,6 +428,11 @@ impl App {
         }
     }
 
+    pub fn stop_and_quit(&mut self) {
+        self.interrupt();
+        self.quit_after_turn = true;
+    }
+
     pub fn set_flash(&mut self, text: &str, secs: f64) {
         self.flash = now_flash(text, secs);
     }
@@ -630,8 +635,7 @@ impl App {
                     self.last_ctrl_d = Some(Instant::now());
                     self.set_flash("The model is working: Esc stops the turn; Ctrl-D again stops it and quits", 3.0);
                 } else if self.busy {
-                    self.interrupt();
-                    self.quit_after_turn = true;
+                    self.stop_and_quit();
                 } else {
                     self.quit = true;
                 }

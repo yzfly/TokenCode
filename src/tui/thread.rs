@@ -852,6 +852,14 @@ mod tests {
     }
 
     #[test]
+    fn a_diff_in_the_output_is_coloured() {
+        let mut t = Thread::new(60, Thinking::Titles, PathBuf::from("/w"));
+        t.tool_end("bash", &json!({"command": "git diff"}), "@@ -1 +1 @@\n-old\n+new\n[exit 0, 0.1s]");
+        let styles: Vec<Style> = t.out.iter().skip(1).map(|l| l.0.last().unwrap().style).collect();
+        assert_eq!(styles, vec![accent(), Style::role(Role::Del), Style::role(Role::Add)]);
+    }
+
+    #[test]
     fn the_pending_block_shows_while_it_streams() {
         let mut t = Thread::new(40, Thinking::Titles, PathBuf::from("/w"));
         t.event("stream", &json!({"event": "response.output_text.delta", "data": {"delta": "partial wor"}}));
