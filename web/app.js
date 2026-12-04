@@ -95,6 +95,7 @@ const view = {
 const recall = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
+const T = (text) => window.freehandTranslate?.(text) ?? text;
 const keep = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* not kept */ } };
 view.folded = new Set(recall("folded", []));
 view.sectionsFolded = new Set(recall("sectionsFolded", []));   // Pinned, Conversations or Projects, folded
@@ -2219,16 +2220,16 @@ function commandPalette() {
         ["Projects", (found ? found.projects : projects.filter((p) => matches(p.name))).filter((p) => !p.missing)
           .slice(0, 20).map((p) => ({ label: p.name, detail: short(p.path), run: () => guard(openFolder)(p.path) }))],
         ["Actions", [
-          ...(matches("Filter sessions") ? [{ label: "Filter sessions", detail: "Search in the sidebar",
+          ...(matches("Filter sessions") ? [{ label: T("Filter sessions"), detail: T("Search in the sidebar"),
             run: filterSessions }] : []),
           ...(view.overview?.no_project?.archived && matches("Archived conversations")
             ? [{ label: "Archived conversations", detail: String(view.overview.no_project.archived),
               run: () => showArchived(view.overview.no_project) }] : []),
-          ...(matches("New conversation Start without a project") ? [{ label: "New conversation",
-            detail: "Start without a project", run: () => newConversation() }] : []),
+          ...(matches("New conversation Start without a project") ? [{ label: T("New conversation"),
+            detail: T("Start without a project"), run: () => newConversation() }] : []),
           ...(window.freehandWorkbench?.actions() || []).filter((a) => matches(a.label + " " + a.detail)),
           ...COMMANDS.filter(([name, desc]) => matches(name + " " + desc)).map(([name, detail]) => ({
-            label: name, detail, hint: name === "/new" ? `${MOD}N` : "", run: () => runCommand(name),
+            label: name, detail: T(detail), hint: name === "/new" ? `${MOD}N` : "", run: () => runCommand(name),
           })),
         ]],
       ];
