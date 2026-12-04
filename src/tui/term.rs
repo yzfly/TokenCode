@@ -71,8 +71,14 @@ impl Raw {
         }
         *SAVED.lock().unwrap_or_else(|e| e.into_inner()) = Some(saved);
         let mut fds = [0i32; 2];
-        if unsafe { libc::pipe2(fds.as_mut_ptr(), libc::O_NONBLOCK | libc::O_CLOEXEC) } != 0 {
+        if unsafe { libc::pipe(fds.as_mut_ptr()) } != 0 {
             return Err(std::io::Error::last_os_error());
+        }
+        for fd in fds {
+            unsafe {
+                libc::fcntl(fd, libc::F_SETFL, libc::O_NONBLOCK);
+                libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC);
+            }
         }
         WAKE_WRITE.store(fds[1], Ordering::SeqCst);
         unsafe {

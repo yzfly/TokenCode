@@ -514,7 +514,7 @@ mod tests {
         let cwd = home.dir.join("project");
         repo(&cwd, None);
         let work = new_worktree(&cwd, "fh/task", "").unwrap();
-        assert!(work.starts_with(home.dir.join("home").join("worktrees").join("project")));
+        assert!(work.starts_with(home.dir.canonicalize().unwrap().join("home").join("worktrees").join("project")));
         assert!(work.file_name().unwrap().to_str().unwrap().starts_with("fh-task-"));
         assert_eq!(sh_git(&work, &["branch", "--show-current"]).trim(), "fh/task");
         let again = new_worktree(&cwd, "fh/task", "").unwrap_err();

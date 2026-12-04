@@ -333,7 +333,7 @@ impl Term {
     pub fn start(bin: &str, args: &[&str], cwd: &Path, env: &[(&str, String)], cols: u16, rows: u16) -> Term {
         let (mut master, mut slave) = (0, 0);
         let ws = libc::winsize { ws_row: rows, ws_col: cols, ws_xpixel: 0, ws_ypixel: 0 };
-        let rc = unsafe { libc::openpty(&mut master, &mut slave, std::ptr::null_mut(), std::ptr::null(), &ws) };
+        let rc = unsafe { libc::openpty(&mut master, &mut slave, std::ptr::null_mut(), std::ptr::null_mut::<libc::termios>() as _, &ws as *const libc::winsize as _) };
         assert_eq!(rc, 0, "openpty");
         let mut cmd = Command::new(bin);
         cmd.args(args).current_dir(cwd).env_clear().env("PATH", std::env::var("PATH").unwrap_or_default());
@@ -345,7 +345,7 @@ impl Term {
         unsafe {
             cmd.pre_exec(|| {
                 libc::setsid();
-                libc::ioctl(0, libc::TIOCSCTTY, 0);
+                libc::ioctl(0, libc::TIOCSCTTY as _, 0);
                 Ok(())
             });
         }

@@ -125,7 +125,7 @@ impl Terminal {
     fn start_shell(cwd: &Path, owner: &str, shell: &str) -> io::Result<Arc<Terminal>> {
         let (mut master, mut slave) = (0, 0);
         check(unsafe {
-            libc::openpty(&mut master, &mut slave, std::ptr::null_mut(), std::ptr::null(), std::ptr::null())
+            libc::openpty(&mut master, &mut slave, std::ptr::null_mut(), std::ptr::null_mut::<libc::termios>() as _, std::ptr::null_mut::<libc::winsize>() as _)
         })?;
         let (master, slave) = unsafe { (OwnedFd::from_raw_fd(master), OwnedFd::from_raw_fd(slave)) };
         for fd in [master.as_raw_fd(), slave.as_raw_fd()] {
