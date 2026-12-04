@@ -323,12 +323,21 @@ function highlight(code, lang) {
   return out.join("");
 }
 
+function diffLines(code) {
+  return code.split("\n").map((line, at, all) => {
+    const kind = /^(\+\+\+|---|diff |index )/.test(line) ? "meta" : line[0] === "+" ? "add" : line[0] === "-" ? "del"
+      : line.startsWith("@@") ? "hunk" : "";
+    return `<span class="dl${kind && " dl-" + kind}">${esc(line)}${at < all.length - 1 ? "\n" : ""}</span>`;
+  }).join("");
+}
+
 function codeBlock(code, lang) {
+  const body = /^(diff|patch)$/i.test(lang || "") ? diffLines(code) : highlight(code, lang);
   return `<div class="code"><div class="code-bar"><span>${esc(lang || "")}</span>`
     + `<span class="code-tools"><button type="button" data-wrap title="Wrap lines" aria-label="Wrap lines"`
     + ` aria-pressed="false">${glyph("wrap")}</button><button type="button" data-copy title="Copy code"`
     + ` aria-label="Copy code">${glyph("copy")}</button></span></div>`
-    + `<pre><code>${highlight(code, lang)}</code></pre></div>`;
+    + `<pre><code>${body}</code></pre></div>`;
 }
 
 // ---- math -----------------------------------------------------------------------------------------------------------

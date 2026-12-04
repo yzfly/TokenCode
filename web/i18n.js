@@ -236,7 +236,8 @@
     [/^ since “(.+)”$/, " 自“$1”以来"],
     [/^Worked for (.+)$/, "已工作 $1"], [/^(\d+) commands?$/, "$1 条命令"], [/^(\d+) failed$/, "$1 条失败"],
     [/^(\d+) stopped$/, "$1 条已停止"], [/^Ran (\d+) commands?$/, "运行了 $1 条命令"], [/^· (\d+) failed$/, "· $1 条失败"],
-    [/^(\d+) files? changed$/, "$1 个文件有改动"], [/^(\d+) files?$/, "$1 个文件"],
+    [/^(\d+) files? changed$/, "$1 个文件有改动"], [/^(.+) does not exist\.$/, "$1 不存在。"],
+    [/^(\S+) of (\S+) tokens in context(?: · (.+))?$/, (m, a, b, c) => `上下文已用 ${a} / ${b} tokens${c ? " · " + c : ""}`], [/^(\d+) files?$/, "$1 个文件"],
     [/^Show (\d+) more$/, "再显示 $1 个"], [/^(\d+)m$/, "$1 分钟"], [/^(\d+)h$/, "$1 小时"],
   ];
   const translate = (source) => {
@@ -493,13 +494,34 @@
     [/^Not written yet\. Write (.+) and the model reads it at the start of every conversation\.$/,
       "尚未创建。写好 $1 后，模型会在每个会话开始时读取。"],
   );
+  Object.assign(zh, {
+    "Go back to before this message": "回到此消息之前", "Branch in new chat": "在新会话中分支",
+    "Rename (Enter or F2)": "重命名（Enter 或 F2）", "Filter sessions": "筛选会话",
+    "Search in the sidebar": "在侧栏中搜索", "Start without a project": "不属于任何项目",
+    "A folder on this machine to work in, as a path.": "这台机器上的工作文件夹，填写路径。",
+    "Wrap lines": "自动换行", "Unwrap lines": "取消换行", "Copy code": "复制代码", "Copied": "已复制",
+    "in that turn": "在那一轮中", "now": "刚刚", "Git uses its own credentials. Do not put passwords in remote URLs.": "Git 使用它自己的凭据，请不要把密码写进远程地址。",
+    "Remove remote?": "移除远程仓库？", "Local branches and commits are kept.": "本地分支和提交会保留。", "Path copied": "路径已复制", "Reply copied": "回复已复制",
+    "Code copied": "代码已复制", "idle": "空闲", "File actions": "文件操作", "Commit staged files?": "提交已暂存的文件？",
+    "Commit": "提交",
+    "Git hooks and signing run as configured. Only the index is committed.": "Git 钩子与签名按你的配置运行，只提交已暂存的内容。",
+    "Parallel conversations sharing a folder can overlap. A worktree isolates files and the Git index while sharing repository history.":
+      "共用同一文件夹的并行会话可能互相覆盖。工作树会隔离文件与 Git 暂存区，同时共享仓库历史。", "Show in folder": "在文件夹中显示",
+  });
+  patterns.push(
+    [/^Menu of (.+)$/, "$1 的菜单"], [/^Read only · (.+)$/, "只读 · $1"], [/^Close (\S+\.\w+)$/, "关闭 $1"], [/^Comment on line (\d+)$/, "评论第 $1 行"],
+    [/^([^\n]+)\nModel and reasoning effort(?:\n([\s\S]*))?$/, (m, a, b) => `${a}\n模型与推理强度${b ? "\n" + b : ""}`], [/^More for (.+)$/, "$1 的更多操作"],
+    [/^Current connection · (.+)$/, "当前连接 · $1"],
+    [/^(\d+) files? changed$/, "$1 个文件有改动"], [/^(.+) does not exist\.$/, "$1 不存在。"],
+    [/^(\S+) of (\S+) tokens in context(?: · (.+))?$/, (m, a, b, c) => `上下文已用 ${a} / ${b} tokens${c ? " · " + c : ""}`],
+  );
   const originals = new WeakMap();
   let language = "en", scheduled = false;
   // the conversation itself is never translated, only the chrome around it (the welcome page, the folded work's
   // summaries, the footers of replies)
   const excluded = "#log .say,#log .you,#log .step,code,pre,.math,textarea,.file-name,.commit-row,"
     + ".palette-option,#title,.terminal-screen,.d-body,.diagnostic,.model-status,#next-question-text,.raw";
-  const roots = "#side,#head,#drawer,#dialog,dialog,.pop,#findbar,#dock,#toasts,.termdock,#log .welcome,"
+  const roots = "#log .acts,#log .code-bar,#log .copy-all,#side,#head,#drawer,#dialog,dialog,.pop,#findbar,#dock,#toasts,.termdock,#log .welcome,"
     + "#log details.work > summary,#log .turn > summary,#log .retry-status,#log .transport-warning,"
     + "#log .foot,#log .ctx,#log .tag,#log .chip,#latest";
   function update() {
@@ -518,7 +540,7 @@
         if (node.nodeValue !== value) node.nodeValue = value;
       }
       for (const node of root.querySelectorAll("[placeholder],[aria-label],[title]")) {
-        if (node.closest(excluded)) continue;
+        if (node.closest(excluded) && node.id !== "input" && node.tagName !== "BUTTON" && !node.classList.contains("d-num")) continue;
         for (const key of ["placeholder", "aria-label", "title"]) {
           const originalKey = "data-i18n-" + key;
           const now = node.getAttribute(key);
@@ -528,8 +550,9 @@
           // a tooltip with a key in it ("Hide the sidebar (⌘B)") is found by pattern, as text is
           const to = original === null ? null : translate(original);
           if (!to) { if (node.hasAttribute(originalKey)) node.removeAttribute(originalKey); continue; }
-          node.setAttribute(originalKey, original);
-          node.setAttribute(key, language === "zh" ? to : original);
+          if (node.getAttribute(originalKey) !== original) node.setAttribute(originalKey, original);
+          const shown = language === "zh" ? to : original;
+          if (node.getAttribute(key) !== shown) node.setAttribute(key, shown);
         }
       }
     }
@@ -537,7 +560,9 @@
   const observer = new MutationObserver(() => {
     if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
   });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true,
+    attributes: true, attributeFilter: ["title", "placeholder", "aria-label"] });
+  window.freehandTranslate = (text) => (language === "zh" && translate(text)) || text;
   window.freehandLanguage = (value) => {
     language = value;
     document.documentElement.lang = value === "zh" ? "zh-CN" : "en";
