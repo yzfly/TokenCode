@@ -28,6 +28,7 @@ mod shellenv;
 mod skills;
 mod stats;
 mod tracecmd;
+mod tui;
 mod usercommands;
 
 fn main() {
