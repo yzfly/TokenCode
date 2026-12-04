@@ -6,8 +6,7 @@ use std::io::Write;
 
 #[derive(Default)]
 pub struct Screen {
-    /// Rows the live part took when it was last drawn, and the row of it the cursor was left on.
-    rows: usize,
+    /// The row of the live part the cursor was left on, counted from its top.
     cursor_row: usize,
 }
 
@@ -30,7 +29,6 @@ impl Screen {
             }
             out.push_str(&ansi(line));
         }
-        self.rows = live.len();
         let last = live.len().saturating_sub(1);
         match cursor {
             Some((row, col)) => {
@@ -60,14 +58,9 @@ impl Screen {
             out.push_str(&format!("\x1b[{}A", self.cursor_row));
         }
         out.push_str("\x1b[J\x1b[?25h");
-        self.rows = 0;
         self.cursor_row = 0;
         let mut stdout = std::io::stdout().lock();
         let _ = stdout.write_all(out.as_bytes());
         let _ = stdout.flush();
-    }
-
-    pub fn rows(&self) -> usize {
-        self.rows
     }
 }

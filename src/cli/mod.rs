@@ -1,4 +1,5 @@
-//! The command line. `tokencode [options] -p TASK` runs the agent headless; the first word picks a subcommand.
+//! The command line. `tokencode [options] -p TASK` runs the agent headless, `tokencode` alone the interactive session;
+//! the first word picks a subcommand.
 //!
 //! Subcommands are dispatched in `main` below.
 
@@ -9,11 +10,12 @@ use crate::providers::NAMES as PROVIDERS;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
-const USAGE: &str = "usage: tokencode [-p TASK] [--json] [-c | --resume [SESSION]] [--fork] [--model MODEL] [--effort LEVEL]
+const USAGE: &str = "usage: tokencode [MESSAGE | -p TASK] [--json] [-c | --resume [SESSION]] [--fork] [--model MODEL] [--effort LEVEL]
                  [--provider {openai-responses,anthropic,openai-chat}] [--api-base URL] [--api-key-env NAME]
 
 A Rust port of the FreeHand agent harness. Sessions live in $FREEHAND_HOME (default ~/.freehand), shared with freehand.
 
+  MESSAGE                without -p: the interactive session, starting with MESSAGE
   -p, --print TASK       run TASK headless; activity goes to stderr, the final reply to stdout (`-p -` reads stdin)
   --json                 with -p: one JSON event per line on stdout (text, tool_start, tool_end, context_edit, ...,
                          then result)
@@ -53,6 +55,8 @@ pub struct RunArgs {
     pub provider: Option<String>,
     pub api_base: Option<String>,
     pub api_key_env: Option<String>,
+    /// `tokencode "fix the test"`: the interactive session's first message.
+    pub first: Option<String>,
 }
 
 fn parse_run(argv: &[String]) -> Result<RunArgs, String> {
@@ -105,12 +109,10 @@ fn parse_run(argv: &[String]) -> Result<RunArgs, String> {
             "--api-key-env" => args.api_key_env = Some(value(&mut i)?),
             other if other.starts_with('-') => return Err(format!("unrecognized arguments: {other}")),
             other => {
-                if args.task.is_some() {
+                if args.task.is_some() || args.first.is_some() {
                     return Err(format!("give the task once: after -p, or as '{other}' without -p"));
                 }
-                return Err(format!(
-                    "the interactive session is not part of tokencode; run the task headless with: tokencode -p '{other}'"
-                ));
+                args.first = Some(other.to_string());
             }
         }
         i += 1;
@@ -148,7 +150,7 @@ pub fn main(argv: Vec<String>) -> i32 {
         }
         return run(rest);
     }
-    let args = match parse_run(&argv) {
+    let mut args = match parse_run(&argv) {
         Ok(args) => args,
         Err(problem) => {
             eprintln!("{USAGE}\nmini: error: {problem}");
@@ -159,11 +161,15 @@ pub fn main(argv: Vec<String>) -> i32 {
         eprintln!("--provider openai-chat needs --api-base and --model (for example --api-base https://openrouter.ai/api/v1 --model <model id> --api-key-env OPENROUTER_API_KEY).");
         return 2;
     }
+    if args.task.is_some() && args.first.is_some() {
+        eprintln!("{USAGE}\nmini: error: give the task once: after -p, or without -p");
+        return 2;
+    }
     match args.task.clone() {
         Some(task) => print::run(task, args),
         None => {
-            eprintln!("The interactive session is not part of tokencode; use `tokencode -p \"<task>\"` (see tokencode --help).");
-            2
+            let first = args.first.take();
+            crate::tui::run(args, first)
         }
     }
 }

@@ -172,7 +172,7 @@ pub fn context_window(model: &str) -> Option<i64> {
 }
 
 /// Only explicitly configured per-model options override connection defaults.
-fn model_changes(config: &Map<String, Value>, model: &str) -> Map<String, Value> {
+pub fn model_changes(config: &Map<String, Value>, model: &str) -> Map<String, Value> {
     let options = config.get("model_options").filter(|o| truthy(o)).cloned().unwrap_or_else(|| json!({}));
     let defaults = config.get("model_defaults").filter(|d| truthy(d)).cloned().unwrap_or_else(|| json!({}));
     let mut changed = Map::new();
@@ -347,7 +347,6 @@ pub fn trust(cwd: &Path) -> Option<bool> {
     }
 }
 
-#[allow(dead_code)] // asked by an interface the first time in a folder
 pub fn set_trust(cwd: &Path, trusted: bool) -> Result<(), String> {
     let _lock = lock().map_err(|e| e.to_string())?;
     let mut data = read_settings()?;

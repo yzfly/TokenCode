@@ -23,6 +23,8 @@ pub enum Cmd {
     Share(String),
     /// Session settings: in the running agent and in its config.json.
     Config(Map<String, Value>),
+    /// --model, --effort for a resumed session: this run only, not written to it.
+    Override(Map<String, Value>),
     Quit,
 }
 
@@ -183,6 +185,11 @@ fn run(cwd: PathBuf, cmds: Receiver<Cmd>, tx: Sender<Ev>, inbox: Inbox) {
                     agent.items.push(item);
                     agent.journal("user", json!({"text": text, "context_only": true}));
                     agent.save_transcript(true);
+                }
+            }
+            Cmd::Override(changes) => {
+                if let Some(s) = current.as_mut() {
+                    s.agent.cfg.update(&changes);
                 }
             }
             Cmd::Config(changes) => {

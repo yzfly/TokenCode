@@ -1,7 +1,7 @@
 //! The text being typed: a multi-line buffer with a cursor, laid out in rows of terminal cells (a CJK character
 //! takes two), with the usual Emacs-style keys and a history of what was sent.
 
-use super::width::{char_width, width};
+use super::width::char_width;
 
 #[derive(Default)]
 pub struct Editor {
@@ -261,8 +261,9 @@ impl Editor {
         true
     }
 
+    #[cfg(test)]
     pub fn cursor_cells(&self) -> usize {
-        width(&self.text[self.line_start()..self.cursor])
+        super::width::width(&self.text[self.line_start()..self.cursor])
     }
 }
 

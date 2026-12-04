@@ -287,7 +287,7 @@ pub fn render(source: &str, cells: usize) -> Vec<Line> {
             Event::Start(Tag::Strikethrough) => inline.styles.push(Style { strike: true, ..inline.style() }),
             Event::Start(Tag::Link { dest_url, .. }) => {
                 links.push(dest_url.to_string());
-                inline.styles.push(Style { underline: true, ..inline.style() });
+                inline.styles.push(Style { underline: true, fg: Some(super::style::Color::Role(Role::Link)), ..inline.style() });
             }
             Event::End(TagEnd::Link) => {
                 inline.styles.pop();

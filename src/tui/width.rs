@@ -164,18 +164,6 @@ pub fn fit(text: &str, cells: usize) -> String {
     out
 }
 
-/// The cells of `text` from column `skip` on, for a view that starts partway into a line.
-pub fn skip_cells(text: &str, skip: usize) -> &str {
-    let mut used = 0;
-    for (i, ch) in text.char_indices() {
-        if used >= skip {
-            return &text[i..];
-        }
-        used += char_width(ch);
-    }
-    ""
-}
-
 pub fn pad(text: &str, cells: usize) -> String {
     let w = width(text);
     format!("{text}{}", " ".repeat(cells.saturating_sub(w)))

@@ -1,26 +1,69 @@
-//! The palette, in one place: a calm page of neutral greys with one blue-to-violet accent for the prompt marker,
-//! what is active, and the context bar. Each role has a true colour; terminals with 256 or 16 colours get the
-//! nearest one they have, and NO_COLOR keeps only bold, dim and italic.
+//! The palette, in one place, shared with the web interface's: a calm page of neutral greys with one blue-to-violet
+//! accent for the prompt marker, what is active, and the context bar. Each role has a light and a dark true colour;
+//! terminals with 256 or 16 colours get the nearest one they have, and NO_COLOR keeps only bold, dim and italic.
 
 use super::width::width;
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
-/// The accent runs from the first of these to the second (the wordmark, the context bar).
-pub const ACCENT_FROM: (u8, u8, u8) = (0x4E, 0x6E, 0xF2);
-pub const ACCENT_TO: (u8, u8, u8) = (0x7B, 0x5C, 0xFF);
+type Rgb = (u8, u8, u8);
 
-/// Mid-tone colours, so each reads on a light terminal and on a dark one alike.
-fn rgb(role: Role) -> (u8, u8, u8) {
+/// (light, dark) for each role.
+fn pair(role: Role) -> (Rgb, Rgb) {
     match role {
-        Role::Accent => (0x64, 0x65, 0xF8),
-        Role::Dim => (0x8A, 0x8F, 0xA0),
-        Role::Faint => (0xA6, 0xAB, 0xBA),
-        Role::Ok => (0x22, 0xA0, 0x6B),
-        Role::Err => (0xE5, 0x48, 0x4D),
-        Role::Warn => (0xD0, 0x8A, 0x1E),
-        Role::Code => (0xC0, 0x6A, 0x3A),
-        Role::Add => (0x2D, 0xA4, 0x4E),
-        Role::Del => (0xE0, 0x56, 0x4E),
+        Role::Accent => ((0x4E, 0x6E, 0xF2), (0x6E, 0x8B, 0xFF)),
+        Role::Dim => ((0x55, 0x5B, 0x65), (0xA2, 0xA7, 0xAF)),
+        Role::Faint => ((0x67, 0x6D, 0x77), (0x8E, 0x93, 0x9B)),
+        Role::Border => ((0xC9, 0xCD, 0xD4), (0x44, 0x47, 0x4E)),
+        Role::Link | Role::Code => ((0x3D, 0x5C, 0xE0), (0x8F, 0xA5, 0xFF)),
+        Role::Ok | Role::Add => ((0x12, 0x80, 0x5C), (0x4C, 0xC3, 0x8A)),
+        Role::Err | Role::Del => ((0xD9, 0x2D, 0x20), (0xFF, 0x6B, 0x5E)),
+        Role::Warn => ((0xA1, 0x5C, 0x07), (0xE5, 0xA4, 0x43)),
+    }
+}
+
+/// The accent's run, from its colour to the gradient's end (the wordmark, the context bar, the working dot).
+fn accent_run() -> (Rgb, Rgb) {
+    if dark() {
+        ((0x6E, 0x8B, 0xFF), (0x84, 0x66, 0xFF))
+    } else {
+        ((0x4E, 0x6E, 0xF2), (0x7B, 0x5C, 0xFF))
+    }
+}
+
+static DARK: AtomicBool = AtomicBool::new(true);
+
+pub fn dark() -> bool {
+    DARK.load(Ordering::Relaxed)
+}
+
+pub fn set_dark(dark: bool) {
+    DARK.store(dark, Ordering::Relaxed);
+}
+
+/// The theme from the "theme" setting (light, dark), else the terminal's background as COLORFGBG gives it; dark
+/// when nothing says.
+pub fn detect_dark(setting: Option<&str>, background: Option<bool>) -> bool {
+    match setting {
+        Some("light") => return false,
+        Some("dark") => return true,
+        _ => {}
+    }
+    if let Some(dark) = background {
+        return dark;
+    }
+    let fgbg = std::env::var("COLORFGBG").unwrap_or_default();
+    match fgbg.rsplit(';').next().and_then(|b| b.parse::<u8>().ok()) {
+        Some(bg) => !(bg == 7 || bg == 15),
+        None => true,
+    }
+}
+
+fn rgb(role: Role) -> Rgb {
+    let (light, dark_rgb) = pair(role);
+    if dark() {
+        dark_rgb
+    } else {
+        light
     }
 }
 
@@ -28,10 +71,11 @@ fn rgb(role: Role) -> (u8, u8, u8) {
 fn basic(role: Role) -> u8 {
     match role {
         Role::Accent => 94,
-        Role::Dim | Role::Faint => 90,
+        Role::Dim | Role::Faint | Role::Border => 90,
+        Role::Link | Role::Code => 34,
         Role::Ok | Role::Add => 32,
         Role::Err | Role::Del => 31,
-        Role::Warn | Role::Code => 33,
+        Role::Warn => 33,
     }
 }
 
@@ -40,6 +84,8 @@ pub enum Role {
     Accent,
     Dim,
     Faint,
+    Border,
+    Link,
     Ok,
     Err,
     Warn,
@@ -132,6 +178,10 @@ pub fn faint() -> Style {
     Style::role(Role::Faint)
 }
 
+pub fn border() -> Style {
+    Style::role(Role::Border)
+}
+
 #[derive(Clone, PartialEq, Debug)]
 pub struct Span {
     pub text: String,
@@ -142,6 +192,7 @@ pub fn span(text: impl Into<String>, style: Style) -> Span {
     Span { text: text.into(), style }
 }
 
+#[cfg(test)]
 pub fn plain(text: impl Into<String>) -> Span {
     span(text, Style::PLAIN)
 }
@@ -180,6 +231,7 @@ impl Line {
         self.0.iter().map(|s| width(&s.text)).sum()
     }
 
+    #[cfg(test)]
     pub fn plain(&self) -> String {
         self.0.iter().map(|s| s.text.as_str()).collect()
     }
@@ -205,10 +257,11 @@ impl Line {
     }
 }
 
-fn mix(t: f32) -> (u8, u8, u8) {
+fn mix(t: f32) -> Rgb {
     let t = t.clamp(0.0, 1.0);
+    let (from, to) = accent_run();
     let lerp = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * t).round() as u8;
-    (lerp(ACCENT_FROM.0, ACCENT_TO.0), lerp(ACCENT_FROM.1, ACCENT_TO.1), lerp(ACCENT_FROM.2, ACCENT_TO.2))
+    (lerp(from.0, to.0), lerp(from.1, to.1), lerp(from.2, to.2))
 }
 
 /// The accent at `t` along its run from blue (0) to violet (1).
@@ -296,7 +349,7 @@ pub fn sgr(style: Style) -> String {
         }
     }
     if mode == Mode::None && !style.dim {
-        if let Some(Color::Role(Role::Dim | Role::Faint)) = style.fg {
+        if let Some(Color::Role(Role::Dim | Role::Faint | Role::Border)) = style.fg {
             codes.push("2".into());
         }
     }
@@ -331,7 +384,9 @@ mod tests {
     fn colours_degrade_with_the_terminal() {
         let accent = Style::role(Role::Accent);
         set_mode(Mode::True);
-        assert_eq!(sgr(accent), "\x1b[38;2;100;101;248m");
+        set_dark(false);
+        assert_eq!(sgr(accent), "\x1b[38;2;78;110;242m");
+        set_dark(true);
         set_mode(Mode::Indexed);
         assert!(sgr(accent).starts_with("\x1b[38;5;"));
         set_mode(Mode::Basic);
