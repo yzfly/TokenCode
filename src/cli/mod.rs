@@ -133,6 +133,8 @@ pub fn main(argv: Vec<String>) -> i32 {
             return 0;
         }
         Some("runtime") => return runtime(),
+        Some("_turn") => return crate::turn::run(&argv[1..]),
+        Some("_oneshot") => return crate::suggestions::run(&argv[1..]),
         _ => {}
     }
     if let Err(problem) = crate::settings::read_settings() {
@@ -193,6 +195,7 @@ fn subcommand(name: &str) -> Option<(fn(&[String]) -> i32, String)> {
         "stats" => (crate::stats::run, "usage: tokencode stats [--days DAYS] [--by-model]".into()),
         "mcp" => (crate::mcp::run, String::new()),
         "skills" => (crate::skills::run, "usage: tokencode skills".into()),
+        "web" => (crate::server::run, "usage: tokencode web [--port PORT] [--no-open] [--json]".into()),
         _ => return None,
     };
     Some(found)

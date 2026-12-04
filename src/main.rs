@@ -9,6 +9,7 @@ mod cli;
 mod cliargs;
 mod compaction;
 mod config;
+mod control;
 mod daemon;
 mod export;
 mod connections;
@@ -27,13 +28,18 @@ mod session;
 mod sessions;
 mod settings;
 mod shellenv;
+mod server;
 mod skills;
 mod snapshots;
 mod stats;
+mod suggestions;
 mod terminals;
 mod tracecmd;
+mod turn;
 mod usercommands;
 mod wberror;
+mod webui;
+mod workbench;
 
 fn main() {
     std::process::exit(cli::main(std::env::args().skip(1).collect()));

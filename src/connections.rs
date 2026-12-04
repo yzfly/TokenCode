@@ -50,7 +50,12 @@ fn identity(config: &Map<String, Value>) -> Result<Identity, String> {
     Ok(Identity { env: text_or(config, "api_key_env", kind.api_key_env()), name, base, mode, gateway: config.get("gateway").cloned().unwrap_or(Value::Null) })
 }
 
-fn label(config: &Map<String, Value>) -> Result<String, String> {
+/// Whether two configs sign their requests the same way (connections.identity).
+pub fn same_identity(a: &Map<String, Value>, b: &Map<String, Value>) -> bool {
+    matches!((identity(a), identity(b)), (Ok(x), Ok(y)) if x == y)
+}
+
+pub fn label(config: &Map<String, Value>) -> Result<String, String> {
     if config.get("gateway").is_some_and(truthy) {
         return Ok("Gateway".to_string());
     }
@@ -68,7 +73,7 @@ fn label(config: &Map<String, Value>) -> Result<String, String> {
     Ok("Current connection".to_string())
 }
 
-fn materialize(settings: &Map<String, Value>) -> Result<Map<String, Value>, String> {
+pub fn materialize(settings: &Map<String, Value>) -> Result<Map<String, Value>, String> {
     let mut data = settings.clone();
     let profiles = data.entry("connections").or_insert_with(|| json!({}));
     let shaped = profiles.as_object().is_some_and(|p| {
@@ -93,7 +98,7 @@ fn materialize(settings: &Map<String, Value>) -> Result<Map<String, Value>, Stri
     Ok(data)
 }
 
-fn activate(data: &mut Map<String, Value>, cid: &str) {
+pub fn activate(data: &mut Map<String, Value>, cid: &str) {
     settings::sync_connection(data);
     for key in CONNECTION_SETTINGS {
         data.shift_remove(key);
