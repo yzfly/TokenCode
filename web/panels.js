@@ -261,8 +261,8 @@
       row.append(cancel, save);
       box.append(el("h2", "", tr("Project scripts", "项目脚本")), el("p", "", tr("Commands you run often in this "
         + "project. Run starts one in a terminal of the conversation's folder; nothing is sent to the model. They are "
-        + "kept in your Freehand settings, not in the repository.", "此项目中常用的命令。点击“运行”会在会话目录的终端中启动，"
-        + "不会发送给模型。保存在你的 Freehand 设置中，而不是仓库里。")), list, add, row);
+        + "kept in your TokenCode settings, not in the repository.", "此项目中常用的命令。点击“运行”会在会话目录的终端中启动，"
+        + "不会发送给模型。保存在你的 TokenCode 设置中，而不是仓库里。")), list, add, row);
       if (!items.length) items.push({ name: "", command: "", setup: false });
       draw();
     }, "wide scripts");
