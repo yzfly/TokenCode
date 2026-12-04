@@ -4,7 +4,7 @@
 
 Rust 製のターミナル向けコーディングエージェントです。会話をモデルに送り、モデルが発行した `bash` ツール呼び出しを実行し、
 結果を会話に追記する、というループだけで動きます。Microsoft の [FreeHand](https://github.com/microsoft/FreeHand)（MIT）の
-Rust 実装で、約 3 MB の静的バイナリ 1 つにビルドされるため、サンドボックスに Python は不要です。
+Rust 実装で、約 5 MB の静的バイナリ 1 つにビルドされるため、サンドボックスに Python は不要です。
 
 `tokencode` はターミナルで対話型セッションを開き、`tokencode -p` はヘッドレスで動作し、`tokencode web` はブラウザーで
 Web UI を提供します。デスクトップアプリ用のバックグラウンドサーバー、`doctor`・`gc`・`update`・`check` コマンド、
@@ -86,8 +86,8 @@ Python には FreeHand がインストールされている必要があります
 
 ```
 cargo build --release
-cargo zigbuild --release --target aarch64-unknown-linux-musl   # 静的リンク、OpenSSL 不要：約 2.7 MB
-cargo zigbuild --release --target x86_64-unknown-linux-musl    # 約 3.1 MB
+cargo zigbuild --release --target aarch64-unknown-linux-musl   # 静的リンク、OpenSSL 不要：約 5.0 MB
+cargo zigbuild --release --target x86_64-unknown-linux-musl    # 約 5.6 MB
 ```
 
 ## ライセンス

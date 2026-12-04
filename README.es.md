@@ -5,7 +5,7 @@
 Un agente de programación para la terminal escrito en Rust: un bucle que envía la conversación al modelo, ejecuta las
 llamadas a la herramienta `bash` que este hace y añade los resultados. Es la implementación en Rust de
 [FreeHand](https://github.com/microsoft/FreeHand) (MIT), de Microsoft, y se compila en un único binario estático de unos
-3 MB, de modo que un sandbox no necesita Python para ejecutarlo.
+5 MB, de modo que un sandbox no necesita Python para ejecutarlo.
 
 `tokencode` abre la sesión interactiva en la terminal, `tokencode -p` funciona sin interfaz y `tokencode web` sirve la
 interfaz web en un navegador. El servidor en segundo plano para la aplicación de escritorio, los comandos `doctor`, `gc`,
@@ -95,8 +95,8 @@ El Python debe tener FreeHand instalado (`uv pip install -e PATH/TO/FreeHand`).
 
 ```
 cargo build --release
-cargo zigbuild --release --target aarch64-unknown-linux-musl   # estático, sin OpenSSL: unos 2,7 MB
-cargo zigbuild --release --target x86_64-unknown-linux-musl    # unos 3,1 MB
+cargo zigbuild --release --target aarch64-unknown-linux-musl   # estático, sin OpenSSL: unos 5,0 MB
+cargo zigbuild --release --target x86_64-unknown-linux-musl    # unos 5,6 MB
 ```
 
 ## Licencia

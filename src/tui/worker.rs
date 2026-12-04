@@ -69,7 +69,7 @@ impl Worker {
         cancel::request();
         if let Some(h) = &self.handle {
             unsafe {
-                libc::pthread_kill(h.as_pthread_t(), libc::SIGINT);
+                libc::pthread_kill(h.as_pthread_t() as libc::pthread_t, libc::SIGINT);
             }
         }
     }

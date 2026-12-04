@@ -4,7 +4,7 @@
 
 A terminal coding agent in Rust: one loop that sends the conversation to the model, runs the `bash` tool calls it
 makes, and appends the results. It is the Rust implementation of Microsoft's
-[FreeHand](https://github.com/microsoft/FreeHand) (MIT) and builds to one static binary of about 3 MB, so a sandbox needs
+[FreeHand](https://github.com/microsoft/FreeHand) (MIT) and builds to one static binary of about 5 MB, so a sandbox needs
 no Python to run it.
 
 `tokencode` opens the interactive session in the terminal, `tokencode -p` runs headless, and `tokencode web` serves the
@@ -99,8 +99,8 @@ The Python must have FreeHand installed (`uv pip install -e PATH/TO/FreeHand`).
 
 ```
 cargo build --release
-cargo zigbuild --release --target aarch64-unknown-linux-musl   # static, no OpenSSL: about 2.7 MB
-cargo zigbuild --release --target x86_64-unknown-linux-musl    # about 3.1 MB
+cargo zigbuild --release --target aarch64-unknown-linux-musl   # static, no OpenSSL: about 5.0 MB
+cargo zigbuild --release --target x86_64-unknown-linux-musl    # about 5.6 MB
 ```
 
 ## License

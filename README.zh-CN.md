@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
 用 Rust 写的终端 Coding Agent：一个循环把对话发给模型，执行模型发起的 `bash` 工具调用，再把结果追加回对话。
-它是微软 [FreeHand](https://github.com/microsoft/FreeHand)（MIT）的 Rust 实现，构建产物是一个约 3 MB 的静态二进制，
+它是微软 [FreeHand](https://github.com/microsoft/FreeHand)（MIT）的 Rust 实现，构建产物是一个约 5 MB 的静态二进制，
 沙箱里不需要 Python 就能运行。
 
 `tokencode` 在终端里打开交互式会话，`tokencode -p` 以无界面方式运行，`tokencode web` 在浏览器里提供网页界面。
@@ -83,8 +83,8 @@ python3 scripts/gen_pricing.py --check                             # 价格表�
 
 ```
 cargo build --release
-cargo zigbuild --release --target aarch64-unknown-linux-musl   # 静态链接，不依赖 OpenSSL：约 2.7 MB
-cargo zigbuild --release --target x86_64-unknown-linux-musl    # 约 3.1 MB
+cargo zigbuild --release --target aarch64-unknown-linux-musl   # 静态链接，不依赖 OpenSSL：约 5.0 MB
+cargo zigbuild --release --target x86_64-unknown-linux-musl    # 约 5.6 MB
 ```
 
 ## 许可

@@ -4,7 +4,7 @@
 
 Rust로 작성한 터미널 코딩 에이전트입니다. 대화를 모델에 보내고, 모델이 요청한 `bash` 도구 호출을 실행하고, 결과를
 대화에 덧붙이는 하나의 루프로 동작합니다. Microsoft [FreeHand](https://github.com/microsoft/FreeHand)(MIT)의 Rust
-구현이며 약 3 MB의 정적 바이너리 하나로 빌드되므로, 샌드박스에 Python이 없어도 실행됩니다.
+구현이며 약 5 MB의 정적 바이너리 하나로 빌드되므로, 샌드박스에 Python이 없어도 실행됩니다.
 
 `tokencode`는 터미널에서 대화형 세션을 열고, `tokencode -p`는 헤드리스로 실행되며, `tokencode web`은 브라우저에서 웹
 인터페이스를 제공합니다. 데스크톱 앱용 백그라운드 서버, `doctor`·`gc`·`update`·`check` 명령, WebSocket을 통한 실행 중
@@ -85,8 +85,8 @@ python3 scripts/gen_pricing.py --check                             # 가격표�
 
 ```
 cargo build --release
-cargo zigbuild --release --target aarch64-unknown-linux-musl   # 정적 링크, OpenSSL 없음: 약 2.7 MB
-cargo zigbuild --release --target x86_64-unknown-linux-musl    # 약 3.1 MB
+cargo zigbuild --release --target aarch64-unknown-linux-musl   # 정적 링크, OpenSSL 없음: 약 5.0 MB
+cargo zigbuild --release --target x86_64-unknown-linux-musl    # 약 5.6 MB
 ```
 
 ## 라이선스
