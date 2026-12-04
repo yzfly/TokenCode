@@ -197,3 +197,4 @@ dialog.settings .tabs nav button.on { background: var(--accent-soft); }
 dialog { border-radius: 20px; }
 .toast { border-radius: 14px; }
 #drawer { border-left-color: var(--hair); }
+.palette-option.on { background: var(--accent-soft); }
