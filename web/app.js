@@ -256,9 +256,20 @@ window.addEventListener("unhandledrejection", (event) => {
   notice(`Unexpected error: ${msg}`, { copyDiag: true });
 });
 
+function copyByCommand(text) {
+  const field = el("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(field);
+  field.select();
+  try { if (!document.execCommand("copy")) throw new Error("copy refused"); } finally { field.remove(); }
+}
+
 async function copy(text, said = "copied", button = null) {
   try {
-    await navigator.clipboard.writeText(text);
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+    else copyByCommand(text);
     if (button) {
       if (!button._copyOriginal) button._copyOriginal = [button.innerHTML, button.title,
                                                         button.getAttribute("aria-label")];
@@ -278,7 +289,7 @@ async function copy(text, said = "copied", button = null) {
       announce(said);
     } else toast(said);
   } catch {
-    toast("could not reach the clipboard");
+    try { copyByCommand(text); toast(said); } catch { toast("could not reach the clipboard"); }
   }
 }
 
