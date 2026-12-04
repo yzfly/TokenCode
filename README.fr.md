@@ -47,6 +47,10 @@ dossiers de confiance, hooks, skills et liste de serveurs MCP, et partagent la c
 `auth.json` (le jeton ChatGPT est renouvelé par le premier des deux qui le trouve expiré). Les messages qui renvoient à
 une commande nomment `tokencode` (`tokencode login`) là où FreeHand nomme `freehand`.
 
+Un ajout propre : lorsque `TOKENCODE_API_KEY` est définie, la session envoie cette clé à la place de la variable du
+service (comme `OPENAI_API_KEY`) ou d'une clé enregistrée ; une clé qu'un autre outil a placée dans votre shell ne gêne
+donc pas.
+
 ## Ce qui est porté
 
 - La boucle d'exécution avec toutes ses conditions d'arrêt (nombre maximal de tours, coût maximal, contexte plein, refus,

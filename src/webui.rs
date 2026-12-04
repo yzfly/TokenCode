@@ -345,6 +345,9 @@ pub fn context_share(cfg: &Config, meta: &Map<String, Value>) -> Value {
 }
 
 fn key_text(env: &str) -> String {
+    if crate::auth::session_key_override().is_some() {
+        return format!("{} in the environment", crate::auth::SESSION_KEY_ENV);
+    }
     if env.is_empty() {
         return String::new();
     }
@@ -376,6 +379,9 @@ pub fn plan_signs(cfg: &Config) -> bool {
     let mode = cfg.text_or("auth", "auto");
     if mode != "auto" {
         return mode == "chatgpt";
+    }
+    if crate::auth::session_key_override().is_some() {
+        return false;
     }
     let default = ProviderKind::Responses;
     if cfg.text_or("api_base", default.api_base()).trim_end_matches('/') != default.api_base() {

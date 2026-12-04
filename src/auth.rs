@@ -171,6 +171,18 @@ pub fn api_key(env_name: &str) -> Option<String> {
     }
 }
 
+/// Names the variable that holds a key for whichever service the session uses.
+pub const SESSION_KEY_ENV: &str = "TOKENCODE_API_KEY";
+
+pub fn session_key_override() -> Option<String> {
+    std::env::var(SESSION_KEY_ENV).ok().filter(|k| !k.is_empty())
+}
+
+/// The key a session sends: `TOKENCODE_API_KEY` when set, else the service's own (`api_key`).
+pub fn session_key(env_name: &str) -> Option<String> {
+    session_key_override().or_else(|| api_key(env_name))
+}
+
 impl Store {
     pub fn new() -> Store {
         Store::at(home::home())

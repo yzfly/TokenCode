@@ -522,6 +522,9 @@ impl Agent {
         if mode != "auto" {
             return mode == "chatgpt";
         }
+        if auth::session_key_override().is_some() {
+            return false;
+        }
         let default = ProviderKind::Responses;
         if self.cfg.text_or("api_base", default.api_base()).trim_end_matches('/') != default.api_base() {
             return false;
@@ -542,7 +545,7 @@ impl Agent {
         let mode = self.cfg.text_or("auth", "auto");
         if mode == "auto" || mode == "api_key" {
             let env = self.cfg.text("api_key_env").unwrap_or(self.provider.api_key_env()).to_string();
-            if let Some(key) = auth::api_key(&env) {
+            if let Some(key) = auth::session_key(&env) {
                 return Ok((Some(key), "api_key"));
             }
         }

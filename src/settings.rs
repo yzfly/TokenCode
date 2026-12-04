@@ -302,7 +302,7 @@ pub fn credentials_problem(cfg: &Config) -> Option<String> {
     if kind == ProviderKind::Responses && (mode == "auto" || mode == "chatgpt") && crate::auth::Store::new().has_login() {
         return None;
     }
-    if (mode == "auto" || mode == "api_key") && crate::auth::api_key(&env).is_some() {
+    if (mode == "auto" || mode == "api_key") && crate::auth::session_key(&env).is_some() {
         return None;
     }
     if kind == ProviderKind::Anthropic {

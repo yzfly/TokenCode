@@ -756,7 +756,7 @@ pub fn fetch_models(cfg: &Config) -> Result<Vec<String>, String> {
         let _ = crate::models::refresh_models(&token, &base, &provider);
         return auth::list_models(&token, &base).map(|m| m.into_iter().map(|(s, _)| s).collect()).map_err(|e| failed(e.to_string()));
     }
-    let key = if cfg.text_or("auth", "auto") == "none" { None } else { auth::api_key(&cfg.text_or("api_key_env", "")) };
+    let key = if cfg.text_or("auth", "auto") == "none" { None } else { auth::session_key(&cfg.text_or("api_key_env", "")) };
     if provider == "anthropic" {
         let Some(key) = key else {
             return Err(format!("No Anthropic API key: `tokencode login anthropic` saves one (or set ${}).", cfg.text_or("api_key_env", "None")));

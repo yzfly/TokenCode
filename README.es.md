@@ -47,6 +47,10 @@ servidores MCP, y comparten el inicio de sesión y las claves guardadas en `auth
 primero de los dos que lo encuentra caducado). Los mensajes que remiten a un comando nombran `tokencode`
 (`tokencode login`) donde FreeHand nombra `freehand`.
 
+Una adición propia: si `TOKENCODE_API_KEY` está definida, la sesión envía esa clave en lugar de la variable propia del
+servicio (como `OPENAI_API_KEY`) o de una clave guardada, de modo que una clave que otra herramienta dejó en tu shell no
+estorba.
+
 ## Qué está portado
 
 - El bucle de ejecución con todas las condiciones de parada (turnos máximos, coste máximo, contexto lleno, negativa,

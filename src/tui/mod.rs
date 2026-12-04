@@ -122,7 +122,7 @@ fn start_screen(app: &mut App) {
     if provider != "openai-responses" {
         about.push(provider);
     }
-    let env = cfg.text_or("api_key_env", "");
+    let env = if crate::auth::session_key_override().is_some() { crate::auth::SESSION_KEY_ENV.to_string() } else { cfg.text_or("api_key_env", "") };
     if !env.is_empty() && std::env::var(&env).is_ok_and(|v| !v.is_empty()) {
         about.push(format!("{env} in the environment"));
     }

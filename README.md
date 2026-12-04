@@ -47,6 +47,9 @@ settings, connection profiles, trusted folders, hooks, skills and MCP server lis
 keys in `auth.json` (a ChatGPT token is refreshed by whichever of the two finds it due). Messages that point at a
 command name `tokencode` (`tokencode login`) where FreeHand's name `freehand`.
 
+One addition of its own: when `TOKENCODE_API_KEY` is set, a session sends that key in place of the service's own
+variable (such as `OPENAI_API_KEY`) or a saved key, so a key another tool put in your shell does not get in the way.
+
 ## What is ported
 
 - The interactive terminal session: streamed replies as Markdown, each command with its output, context edits, Esc to

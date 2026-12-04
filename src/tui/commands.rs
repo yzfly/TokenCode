@@ -390,7 +390,7 @@ fn status(app: &mut App) {
     let context = if window > 0 { format!("{} tokens of {} ({:.0}%)", crate::pyjson::commas(used), crate::pyjson::commas(window), 100.0 * used as f64 / window as f64) } else { format!("{} tokens", crate::pyjson::commas(used)) };
     let servers = crate::mcp::servers(&settings::load_settings()).len();
     let skills = crate::skills::skills(&app.cwd, trusted(app)).len();
-    let key_env = app.cfg.text_or("api_key_env", "");
+    let key_env = if crate::auth::session_key_override().is_some() { crate::auth::SESSION_KEY_ENV.to_string() } else { app.cfg.text_or("api_key_env", "") };
     let credentials = match settings::credentials_problem(&app.cfg) {
         Some(p) => p,
         None if !key_env.is_empty() && std::env::var(&key_env).is_ok_and(|v| !v.is_empty()) => format!("{key_env} in the environment"),

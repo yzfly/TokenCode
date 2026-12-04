@@ -328,7 +328,7 @@ pub fn run_models(args: &[String]) -> i32 {
             Ok(models)
         })
     } else {
-        let key = crate::auth::api_key(&env);
+        let key = crate::auth::session_key(&env);
         if key.is_none() && base.trim_end_matches('/') == prov.api_base().trim_end_matches('/') {
             eprintln!("{}", settings::credentials_problem(&Config(Map::from_iter([("provider".to_string(), json!(name))]))).unwrap_or_else(|| format!("Set {env}.")));
             return 1;

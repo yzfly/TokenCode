@@ -383,3 +383,16 @@ fn a_run_on_the_plan_refreshes_an_expired_sign_in_before_calling_the_model() {
     assert_eq!(call.headers["authorization"], "Bearer access-1");
     assert_eq!(auth_json(&s)["accounts"]["user-1"]["access_token"], "access-1");
 }
+
+#[test]
+fn the_tokencode_key_variable_wins_over_the_service_variable_and_a_saved_key() {
+    let (s, auth) = (Scratch::new("ownkey"), FakeAuth::start());
+    tokencode(&s, &["login", "openai"], &[], "sk-saved-key\n");
+    let config = json!({"api_base": format!("{}/v1", auth.server.url)});
+    std::fs::write(s.home().join("config.json"), config.to_string()).unwrap();
+    tokencode(&s, &["-p", "hi"], &[("OPENAI_API_KEY", "sk-from-openai"), ("TOKENCODE_API_KEY", "sk-from-tokencode")], "");
+    tokencode(&s, &["-p", "hi"], &[("OPENAI_API_KEY", "sk-from-openai")], "");
+    let requests = auth.server.requests.lock().unwrap();
+    let sent: Vec<&str> = requests.iter().filter(|r| r.path == "/v1/responses").map(|r| r.headers["authorization"].as_str()).collect();
+    assert_eq!(sent, ["Bearer sk-from-tokencode", "Bearer sk-from-openai"]);
+}

@@ -43,6 +43,9 @@ tokencode skills                    # 在此处启动的会话会被告知的 sk
 列表，并共用 `auth.json` 里的登录状态和已保存的 Key（ChatGPT 令牌由先发现它到期的一方刷新）。提示信息里指向命令的
 地方，FreeHand 写 `freehand`，这里写 `tokencode`（如 `tokencode login`）。
 
+一处自有的补充：设置了 `TOKENCODE_API_KEY` 时，会话用它发请求，优先于服务自己的变量（如 `OPENAI_API_KEY`）
+和已保存的 Key，这样终端里其他工具设置的 Key 不会干扰。
+
 ## 已移植的部分
 
 - 运行循环及全部停止条件（最大轮数、最大费用、上下文已满、拒答、用量上限、连续三次空回复），请求、流和连接三层的
