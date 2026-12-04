@@ -117,8 +117,8 @@ async function api(path, body) {
   }
   return data;
 }
-const GONE = "Freehand's server cannot be reached. Is `freehand web` still running? What you typed is kept.";
-const STALE = "This page is from a server that has since restarted. Open the address `freehand web` printed "
+const GONE = "TokenCode's server cannot be reached. Is `tokencode web` still running? What you typed is kept.";
+const STALE = "This page is from a server that has since restarted. Open the address `tokencode web` printed "
   + "(running it again prints it); what you typed is kept.";
 const at = (path) => `/api/sessions/${view.session}/${path}`;
 const locationBody = () => view.cwd === null ? { project: null } : { cwd: view.cwd };
@@ -1475,7 +1475,7 @@ function showEvent(ev) {
   switch (ev.type) {
     case "deleted":                                   // in another tab or window
       if (view.deleting === view.session) break;
-      toast("this session was deleted (moved to Freehand's trash folder)");
+      toast("this session was deleted (moved to TokenCode's trash folder)");
       clearSession();
       loadOverview().catch(() => {});
       break;
@@ -1683,14 +1683,14 @@ function showEvent(ev) {
       add(el("div", "note")).append(filesChip(ev));
       if (!view.replaying) refreshChanged();
       break;
-    case "external": {                                // another Freehand process works on this session
+    case "external": {                                // another TokenCode process works on this session
       if (view.replaying) break;
       const top = log.scrollTop, stick = nearBottom();
       drawHistory(ev.history, atWork(ev.state));
       setState(ev.state);
       if (!stick) { view.stuck = false; log.scrollTop = top; syncLatest(); }   // where the person was reading
       // "send it once that turn is done": it is done, and the note would stay to say otherwise
-      if (!ev.state.elsewhere && $("notice").textContent.includes("another Freehand window or terminal")) notice("");
+      if (!ev.state.elsewhere && $("notice").textContent.includes("another TokenCode window or terminal")) notice("");
       refreshChanged();
       loadOverview().catch(() => {});
       if (ev.done) {
@@ -1791,13 +1791,13 @@ function ended(id, title, body) {
     return;
   }
   if (desktop && desktop.notify) {                    // the app's own card (desktop/notice.js), in the page's look
-    desktop.notify(title || "Freehand", body, id, { ok: body === "The model is done.",
+    desktop.notify(title || "TokenCode", body, id, { ok: body === "The model is done.",
       dark: getComputedStyle(document.documentElement).colorScheme === "dark", lang: document.documentElement.lang });
     return;
   }
   if (!window.Notification || Notification.permission !== "granted") return;
   try {
-    const note = new Notification(title || "Freehand", { body, tag: `freehand-${id}` });
+    const note = new Notification(title || "TokenCode", { body, tag: `freehand-${id}` });
     note.onclick = () => {
       window.focus();
       if (desktop && desktop.focus) desktop.focus();
@@ -2428,7 +2428,7 @@ function drawTitle() {
   // the open session by its live state: its row is only as fresh as the last overview
   const busy = atWork(st) || rows.some((r) => r.busy && r.id !== view.session);
   const unseen = rows.some((r) => !r.busy && r.id in seen && r.updated > seen[r.id] + 1 && !looking(r.id));
-  document.title = (busy ? "● " : unseen ? "✓ " : "") + (st && st.title ? `${st.title} · Freehand` : "Freehand");
+  document.title = (busy ? "● " : unseen ? "✓ " : "") + (st && st.title ? `${st.title} · TokenCode` : "TokenCode");
 }
 
 // The model and the effort of this session. Before there is one: those a session started here would get, or those
@@ -2530,7 +2530,7 @@ function hint() {
   const left = stopping ? "Stopping…"
     : busy ? (view.state && view.state.steer ? `Enter steers · ${MOD}Enter queues · Esc stops`
       : `Enter sends for the next step · ${MOD}Enter queues · Esc stops`)
-    : view.state && view.state.elsewhere ? "Working in another Freehand window or terminal: followed here as it goes"
+    : view.state && view.state.elsewhere ? "Working in another TokenCode window or terminal: followed here as it goes"
       : `Enter sends · ${MOD}Enter queues · Shift+Enter new line`;
   $("hint").replaceChildren(el("span", "", left));
 }
@@ -2988,7 +2988,7 @@ const renameSession = guard(async (id, title) => {
 
 const deleteSession = guard(async (id, title) => {
   const sure = await confirmDialog("Delete this session?", `“${title || id}”\nIt is moved to the trash folder in `
-    + "Freehand's home, not erased. The files it changed stay as they are.", "Delete", { danger: true });
+    + "TokenCode's home, not erased. The files it changed stay as they are.", "Delete", { danger: true });
   if (!sure) return;
   view.deleting = id;                                 // its "deleted" event is this tab's own doing
   await api(`/api/sessions/${id}/delete`, {});
@@ -3013,14 +3013,14 @@ function welcome(still = false) {
   for (const theme of ["light", "dark"]) {
     const logo = el("img", `on-${theme}`);
     logo.src = `logo-on-${theme}.svg`;
-    logo.alt = "Freehand";
+    logo.alt = "TokenCode";
     brand.append(logo);
   }
   box.append(brand);
   const ready = !view.overview || view.overview.ready;
   if (ready && $("notice").querySelector("[data-needs-model]")) notice("");   // connected: said and done
   if (!ready) {
-    box.append(el("h2", "welcome-title", "Welcome to Freehand"));
+    box.append(el("h2", "welcome-title", "Welcome to TokenCode"));
     // the services as Models offers them, each with its brand; one opens Models on adding it
     const setup = el("div", "setup");
     setup.append(el("p", "setup-lede", "Pick the service you have an account with to start."));
@@ -3044,16 +3044,11 @@ function welcome(still = false) {
       tile.addEventListener("click", () => connect(tab));
       tiles.append(tile);
     }
-    setup.append(tiles, el("p", "setup-note", "Freehand talks to the service directly, with your own account or key."));
+    setup.append(tiles, el("p", "setup-note", "TokenCode talks to the service directly, with your own account or key."));
     box.append(setup);
     return box;
   }
-  const title = el("h2", "welcome-title welcome-tagline");
-  const lettering = el("img");
-  lettering.src = "welcome-tagline.svg";
-  lettering.alt = "Give the model a freehand!";
-  title.append(lettering);
-  box.append(title);
+  box.append(el("h2", "welcome-title", "What shall we work on?"));
   if (!still) window.freehandWelcomeMotion?.(box);
   if (view.overview) {                                // the next session's project, or its own persistent folder
     const where = el("button", "chip where");
@@ -3065,7 +3060,32 @@ function welcome(still = false) {
     where.addEventListener("click", () => pickProject(where));
     box.append(where);
   }
+  if (view.cwd) box.append(starters());
   return box;
+}
+
+// Ways to begin in a project: each puts a first message in the composer, to edit or send as it is
+const STARTERS = [
+  ["Explain this project", "Explain how this project is organised and where I should start reading.",
+    "讲讲这个项目是怎么组织的，我应该从哪里开始读。"],
+  ["Find a bug", "Look for a likely bug in this project and show me how to fix it.",
+    "在这个项目里找一个可能的 bug，并告诉我怎么修。"],
+  ["Add tests", "Find code here that has no tests and write tests for it.", "找出这里还没有测试的代码，为它补上测试。"],
+  ["Review my changes", "Review my uncommitted changes and point out anything risky.", "检查我未提交的改动，指出有风险的地方。"]];
+function starters() {
+  const row = el("div", "starters");
+  for (const [label, en, zh] of STARTERS) {
+    const chip = el("button", "chip starter", label);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      const input = $("input");
+      input.value = document.documentElement.lang === "zh-CN" ? zh : en;
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    });
+    row.append(chip);
+  }
+  return row;
 }
 
 // The welcome page's project picker: a panel of its own, as the model picker is, so that a long list scrolls under
@@ -3398,7 +3418,7 @@ async function createSession() {
     const folder = el("div", "trust-folder");
     folder.title = err.project;
     folder.append(icon("folder"), el("span", "", short(err.project)));
-    about.append(folder, el("p", "", "Either way, commands run with your permissions: Freehand has no sandbox. "
+    about.append(folder, el("p", "", "Either way, commands run with your permissions: TokenCode has no sandbox. "
       + "Use a container for code you do not trust."));
     const trusted = await choose("Do you trust the files in this folder?", about, [
       { value: true, label: "Yes, I trust this folder", detail: "Its AGENTS.md and project skills are loaded" },
@@ -3909,7 +3929,7 @@ async function send(mode = "steer") {
     view.sentPics = null;
     giveBack();
     notice(err.message);
-    if (/freehand login/.test(err.message)) connect("chatgpt");
+    if (/(?:freehand|tokencode) login/.test(err.message)) connect("chatgpt");
   } finally {
     view.sending = false;
   }
@@ -4805,18 +4825,18 @@ const showContext = guard(async () => {
 const TABS = [["defaults", "General"], ["appearance", "Appearance"], ["shortcuts", "Shortcuts"],
               ["account", "Models"], ["context", "Context"], ["mcp", "MCP servers"], ["skills", "Skills"],
               ["usage", "Usage"], ["workspaces", "Workspaces"], ["trash", "Trash"], ["about", "About"]];
-const SETTINGS_GROUPS = { mcp: "Tools", usage: "Data", about: "Freehand" };
+const SETTINGS_GROUPS = { mcp: "Tools", usage: "Data", about: "TokenCode" };
 // what each page is for, under its title: one line, in the person's terms
 const SETTINGS_HEADS = {
-  defaults: ["General", "How conversations behave, and when Freehand asks for your attention."],
+  defaults: ["General", "How conversations behave, and when TokenCode asks for your attention."],
   appearance: ["Appearance", "Theme, type and spacing. The theme follows you to every window."],
   shortcuts: ["Shortcuts", "Keys for what you do most. Choose one and press the new keys."],
-  account: ["Models", "The model new conversations use, and how Freehand reaches it. Open conversations keep theirs."],
+  account: ["Models", "The model new conversations use, and how TokenCode reaches it. Open conversations keep theirs."],
   context: ["Context", "What happens when a long conversation outgrows the model's context window."],
-  mcp: ["MCP servers", "Tools from MCP servers. The model reaches them from bash with freehand mcp."],
+  mcp: ["MCP servers", "Tools from MCP servers. The model reaches them from bash with tokencode mcp."],
   skills: ["Skills", "Instructions you keep for particular kinds of task, read by the model when one matches."],
   usage: ["Usage", "What your conversations cost, estimated from the tokens they used."],
-  workspaces: ["Workspaces", "Folders Freehand made so a conversation could work apart from your checkout."],
+  workspaces: ["Workspaces", "Folders TokenCode made so a conversation could work apart from your checkout."],
   trash: ["Trash", "Deleted conversations, with their history, until you delete them for good."],
   about: ["About", ""],
 };
@@ -5018,7 +5038,7 @@ async function openSettings(tab = null, adding = null) {
               });
             } else {
               shown = el("span", "hand", "Restart required");
-              detail += " Stop and restart freehand web, then reopen its address.";
+              detail += " Stop and restart tokencode web, then reopen its address.";
             }
           }
           const row = card(words.title, detail, shown);
@@ -5195,7 +5215,7 @@ async function openSettings(tab = null, adding = null) {
         mark.src = "favicon.svg";
         mark.alt = "";
         const words = el("div");
-        words.append(el("b", "", `Freehand ${data.version}`),
+        words.append(el("b", "", `TokenCode ${data.version}`),
                      el("span", "", "One loop, one bash tool, and a transcript the model edits itself."));
         hero.append(mark, words);
         pane.append(hero, el("h3", "", "Where things are"));
@@ -5601,7 +5621,7 @@ const removeProject = guard(async (p) => {
   const next = sessionGroups(view.overview).find((other) => other.path !== p.path && !other.missing);
   if (p.path !== view.cwd) await loadOverview();
   else if (next) await openFolder(next.path);
-  else { toast("this is the folder Freehand was opened in: it stays"); return; }
+  else { toast("this is the folder TokenCode was opened in: it stays"); return; }
   toast("removed from the sidebar; its sessions are kept");
 });
 $("add-project").addEventListener("click", () => addProject());

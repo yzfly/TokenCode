@@ -660,7 +660,7 @@
         const u = new URL(/^[a-z]+:\/\//i.test(typed) ? typed : `http://${typed}`);
         if (!["http:", "https:"].includes(u.protocol) || !["127.0.0.1", "localhost"].includes(u.hostname)
           || !u.port || u.username || u.password || u.port === location.port) throw new Error("Use a different local "
-            + "development port, not Freehand's own service. Example: http://localhost:3000");
+            + "development port, not TokenCode's own service. Example: http://localhost:3000");
         address.value = typed;
         // Cookies are host-scoped, not port-scoped. Never disclose this app's cookie to a development server.
         u.hostname = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
@@ -1704,7 +1704,7 @@
         tr("A level your model supports, such as low, medium or high.",
           "填写模型支持的级别，例如 low、medium 或 high。"), data.defaults?.reasoning_effort || "high");
       const connection = [
-        card(tr("Protocol", "协议"), tr("How Freehand talks to the service", "Freehand 与服务通信的方式"), provider),
+        card(tr("Protocol", "协议"), tr("How TokenCode talks to the service", "TokenCode 与服务通信的方式"), provider),
         entry("api_base", tr("Endpoint", "接口地址"), tr("Empty: the service's own. OpenAI APIs usually include /v1.",
           "留空使用服务默认地址。OpenAI 兼容接口通常需要包含 /v1。"), "https://…"),
         card(tr("Authentication", "认证方式"), tr("Automatic prefers ChatGPT on OpenAI's own endpoint. "
@@ -2005,7 +2005,7 @@
         card(tr("Font", "字体"), tr("Of conversations and the message box", "用于对话与输入框"), font),
         card(tr("Font size", "字号"), "", fontSize),
         el("h3", "", tr("Language", "语言")),
-        card(tr("Language", "语言"), tr("Of Freehand's own words; the model answers in yours", "界面语言；模型会用你的语言回答"),
+        card(tr("Language", "语言"), tr("Of TokenCode's own words; the model answers in yours", "界面语言；模型会用你的语言回答"),
           language));
     },
     async shortcuts(body) {
