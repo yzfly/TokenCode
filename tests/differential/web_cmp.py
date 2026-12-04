@@ -141,6 +141,7 @@ def norm(value, side: Side):
     text = re.sub(r"\d{8}-\d{6}-[0-9a-f]{6}", "<NEWSID>", text)
     text = text.replace("TokenCode", "Freehand").replace("tokencode", "freehand")
     text = re.sub(r"\b[0-9a-f]{40}\b", "<SHA>", text)
+    text = re.sub(r"\b[0-9a-f]{32}\b", "<HEX>", text)
     text = re.sub(r"\| \d+\.\d+ min elapsed", "| <min> min elapsed", text)
     text = re.sub(r"(exit -?\d+ · |killed after |\[exit -?\d+, )\d+\.\d+s", r"\1<s>", text)
     text = re.sub(r'"\d+\.\ds"', '"<s>"', text)
@@ -154,6 +155,17 @@ def scrub(v):
         return {k: ("<v>" if k in VOLATILE else scrub(x)) for k, x in v.items()}
     if isinstance(v, list):
         return [scrub(x) for x in v]
+    return v
+
+
+LIVE = {"context_tokens", "items", "model_calls", "commands", "cost", "context_share"}
+
+
+def unlive(v):
+    if isinstance(v, dict):
+        return {k: ("<live>" if k in LIVE else unlive(x)) for k, x in v.items()}
+    if isinstance(v, list):
+        return [unlive(x) for x in v]
     return v
 
 
@@ -197,19 +209,27 @@ class Pair:
     def both(self, fn):
         return fn(self.py), fn(self.rs)
 
-    def check(self, label, fn):
-        """Calls fn on each side and compares the normalised results."""
+    def check(self, label, fn, live=False):
+        """Calls fn on each side and compares the normalised results. *live*: the state was read while a turn
+        ran, when tokencode's counters are those of the turn's last saved step (its agent is in another process)."""
         a, b = self.both(fn)
-        same(label, norm(a, self.py), norm(b, self.rs))
+        x, y = norm(a, self.py), norm(b, self.rs)
+        if live:
+            x, y = unlive(x), unlive(y)
+        same(label, x, y)
         return a, b
 
-    def events(self, label, sid_index=0, last="idle"):
+    def events(self, label, sid_index=0, last="idle", live=False):
         def done(side):
             sid = side.sids[sid_index]
             wait(lambda: any(e["type"] == last for e in side.seen[sid][1:]), f"{side.name} {last}")
             return merged(side.seen[sid])
         a, b = self.both(done)
-        same(label, norm(a, self.py), norm(b, self.rs))
+        x, y = norm(a, self.py), norm(b, self.rs)
+        if live:
+            x = [e if e.get("type") in ("idle", "turn_end", "hello") else unlive(e) for e in x]
+            y = [e if e.get("type") in ("idle", "turn_end", "hello") else unlive(e) for e in y]
+        same(label, x, y)
         for side in (self.py, self.rs):
             side.seen[side.sids[sid_index]][1:] = []
 
@@ -402,8 +422,8 @@ def messages_sent_while_the_model_works():
             c = side.request(f"/api/sessions/{sid}/message", {"text": "not this", "mode": "queue"})
             d = side.request(f"/api/sessions/{sid}/unqueue", {"text": "not this"})
             return a, b, c, d
-        pair.check("messages while busy", more)
-        pair.events("events")
+        pair.check("messages while busy", more, live=True)
+        pair.events("events", live=True)
         pair.check("GET session", lambda s: s.request(f"/api/sessions/{s.sids[0]}"))
         pair.requests("requests to the model")
     finally:

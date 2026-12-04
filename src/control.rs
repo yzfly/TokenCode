@@ -1099,6 +1099,7 @@ impl Controller {
         agent.log_to_stderr = false;
         agent.start().ok()?;
         let out = f(&mut agent);
+        agent.save_meta();
         let notes = std::mem::take(&mut agent.notes);
         lock(&self.inner).notes.extend(notes);
         Some(out)

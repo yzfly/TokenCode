@@ -70,9 +70,10 @@ fn report_changes(agent: &mut Agent, snaps: &mut Snapshots, commit: Option<&str>
 pub fn run(args: &[String]) -> i32 {
     crate::cancel::install_sigint();
     let Some(dir) = args.first().map(PathBuf::from) else { return 2 };
-    let stdin = std::io::stdin();
-    let mut lines = stdin.lock().lines();
-    let Some(Ok(first)) = lines.next() else { return 2 };
+    let mut first = String::new();
+    if std::io::stdin().lock().read_line(&mut first).unwrap_or(0) == 0 {
+        return 2;
+    }
     let start: Value = serde_json::from_str(&first).unwrap_or(Value::Null);
     let text = start["text"].as_str().unwrap_or("").to_string();
     let cwd = start["cwd"].as_str().map(PathBuf::from).unwrap_or_else(|| std::env::current_dir().unwrap_or_default());

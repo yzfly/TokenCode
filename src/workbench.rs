@@ -538,10 +538,11 @@ fn endpoint(value: &Value) -> Res<String> {
     let (scheme, rest) = v.split_once("://").unwrap_or(("", v));
     let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     let host = if authority.starts_with('[') { authority.split(']').next().unwrap_or("").trim_start_matches('[') } else { authority.split(':').next().unwrap_or("") };
-    let ok = matches!(scheme, "http" | "https") && !host.is_empty() && !authority.contains('@') && !rest.contains('?') && !rest.contains('#');
-    check(ok, "Use an http(s) endpoint without credentials, query parameters or fragments.", 400)?;
     let host = host.to_lowercase();
-    check(scheme == "https" || matches!(host.as_str(), "127.0.0.1" | "localhost" | "::1"), "Remote endpoints must use HTTPS. HTTP is allowed only on loopback.", 400)?;
+    let shaped = matches!(scheme, "http" | "https") && !host.is_empty() && !authority.contains('@') && !rest.contains('?') && !rest.contains('#');
+    let local = scheme == "https" || matches!(host.as_str(), "127.0.0.1" | "localhost" | "::1");
+    // FreeHand's checks raise inside a `try` that turns every refusal into this one message.
+    check(shaped && local, "Invalid endpoint URL.", 400)?;
     Ok(v.trim_end_matches('/').to_string())
 }
 
