@@ -360,18 +360,23 @@ pub fn sgr(style: Style) -> String {
     }
 }
 
-/// The line as the terminal draws it, ending with the attributes reset.
+/// The line as the terminal draws it, ending with the attributes reset; runs that look the same share one code.
 pub fn ansi(line: &Line) -> String {
     let mut out = String::new();
+    let mut current = String::new();
     for s in &line.0 {
         let code = sgr(s.style);
-        if code.is_empty() {
-            out.push_str(&s.text);
-        } else {
+        if code != current {
+            if !current.is_empty() {
+                out.push_str("\x1b[0m");
+            }
             out.push_str(&code);
-            out.push_str(&s.text);
-            out.push_str("\x1b[0m");
+            current = code;
         }
+        out.push_str(&s.text);
+    }
+    if !current.is_empty() {
+        out.push_str("\x1b[0m");
     }
     out
 }

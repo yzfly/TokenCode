@@ -300,9 +300,19 @@ impl Thread {
         self.say(text, style);
     }
 
+    /// Lines as given; one wider than the screen wraps under where its text starts.
     pub fn lines(&mut self, lines: Vec<Line>) {
         self.close_line();
-        self.out.extend(lines);
+        let cells = self.cells();
+        for line in lines {
+            if line.width() <= cells {
+                self.out.push(line);
+                continue;
+            }
+            let first = Line::from(line.0[..1].to_vec());
+            let rest = Line::text(" ".repeat(first.width().min(cells / 2)), Style::PLAIN);
+            self.out.extend(markdown::wrap_spans(&line.0[1..], cells, &first, &rest));
+        }
     }
 
     pub fn close_turn(&mut self, mark: Span, text: &str, style: Style) {

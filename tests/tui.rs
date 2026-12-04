@@ -198,3 +198,26 @@ fn cjk_text_moves_and_wraps_by_cells() {
     quit(&mut t);
     assert!(s.model.user_texts(0)[0].ends_with("你好"));
 }
+
+#[test]
+fn colours_follow_what_the_terminal_can_show() {
+    let s = Setup::new("tui-colour", vec![]);
+    let run = |extra: &[(&'static str, &str)]| {
+        let mut env = s.env();
+        env.retain(|(k, _)| *k != "TERM");
+        env.extend(extra.iter().map(|(k, v)| (*k, v.to_string())));
+        let mut t = Term::start(BIN, &[], &s.scratch.work(), &env, 80, 24);
+        t.wait_for("Ask anything");
+        quit(&mut t);
+        t.raw_output()
+    };
+    let truecolor = run(&[("TERM", "xterm-256color"), ("COLORTERM", "truecolor")]);
+    assert!(truecolor.contains("\x1b[38;2;"));
+    let indexed = run(&[("TERM", "xterm-256color")]);
+    assert!(indexed.contains("\x1b[38;5;") && !indexed.contains("\x1b[38;2;"));
+    let basic = run(&[("TERM", "xterm")]);
+    assert!(basic.contains(";94m") && !basic.contains("\x1b[38;"));
+    let none = run(&[("TERM", "xterm-256color"), ("NO_COLOR", "1")]);
+    assert!(!none.contains("\x1b[38;") && !none.contains("94m") && !none.contains("90m"), "NO_COLOR drew colours");
+    assert!(none.contains("TokenCode"));
+}

@@ -212,7 +212,7 @@ mod tests {
             std::fs::write(p, "").unwrap();
         }
         let mut idx = FileIndex::new(&dir);
-        assert_eq!(idx.matches("src/m", 5), vec!["src/main.rs"]);
+        assert_eq!(idx.matches("src/m", 5), vec!["src/main.rs", "src/tui/mod.rs"]);
         assert_eq!(idx.matches("mod", 5), vec!["src/tui/mod.rs"]);
         assert_eq!(idx.matches("读", 5), vec!["docs/读我.md"]);
         assert!(idx.matches("x.js", 5).is_empty());

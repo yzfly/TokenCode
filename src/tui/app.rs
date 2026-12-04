@@ -1078,7 +1078,9 @@ fn help_lines(w: usize, rows: usize) -> Vec<Line> {
 pub fn picker_lines(p: &Picker, w: usize, height: usize) -> Vec<Line> {
     let mut out = vec![Line::text(format!("  {}", p.title), Style::PLAIN.bold())];
     for line in p.subtitle.lines() {
-        out.push(Line::text(format!("  {line}"), dim()));
+        for piece in super::width::wrap(line, w.saturating_sub(3)) {
+            out.push(Line::text(format!("  {piece}"), dim()));
+        }
     }
     out.push(Line::new());
     let shown = p.shown();
