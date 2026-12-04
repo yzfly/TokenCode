@@ -198,3 +198,84 @@ dialog { border-radius: 20px; }
 .toast { border-radius: 14px; }
 #drawer { border-left-color: var(--hair); }
 .palette-option.on { background: var(--accent-soft); }
+
+/* ---- finer details ---- */
+.btn.ink, dialog:not(.settings):not(.rewind-dialog) .row .btn.ink, dialog.settings .btn.ink, dialog.settings .btn.primary {
+  background: var(--grad); border-color: transparent; color: #fff; }
+.btn.ink:hover, dialog:not(.settings):not(.rewind-dialog) .row .btn.ink:hover, dialog.settings .btn.ink:hover,
+dialog.settings .btn.primary:hover { background: var(--grad); filter: brightness(1.07); opacity: 1; }
+:root[data-theme="dark"] .btn.ink, :root[data-theme="dark"] dialog .row .btn.ink { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.ink { color: #fff; } }
+.btn:disabled { opacity: .5; }
+.rewind-dialog .rewind-confirm { background: var(--grad); }
+dialog { box-shadow: var(--lift); border-color: var(--hair); }
+dialog::backdrop { background: rgba(15, 18, 28, .38); }
+dialog h2 { font-size: 16px; }
+dialog p, .lede, .empty-note, .none { text-wrap: pretty; }
+.pop { padding: 5px; }
+.pop button { border-radius: 8px; }
+
+/* a diff in a reply: removed and added lines tinted across the card */
+.code .dl { display: block; margin: 0 -16px; padding: 0 16px; }
+.code .dl-add { background: var(--add); }
+.code .dl-del { background: var(--del); }
+.code .dl-hunk, .code .dl-meta { color: var(--faint); }
+.code .dl-hunk { background: var(--fill); }
+.code .dl-add::selection, .code .dl-del::selection { background: var(--select); }
+.code.wrap .dl { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* what a finger can hit */
+@media (pointer: coarse) {
+  .new kbd, .nav-action kbd, #quick kbd, .primary-nav kbd { display: none; }
+  .pop button, .menu button, .list button, .palette-option { min-height: 44px; }
+  .pop.models .seg button { min-height: 38px; }
+  dialog .choices button, .setup .choices button { min-height: 46px; }
+  dialog .row .btn, dialog .btn { min-height: 42px; }
+  dialog input[type="text"], dialog input[type="password"], dialog input[type="search"], dialog input[type="url"],
+  dialog textarea, dialog select, .pop.models input, #find, #findtext { font-size: 16px; }
+  #sessions .row { min-height: 46px; }
+  #sessions .row .row-more, #sessions .row .more { min-width: 36px; min-height: 36px; }
+  .icon { min-width: 36px; min-height: 36px; }
+  #head .icon { min-width: 40px; min-height: 40px; }
+}
+
+/* phones: dialogs rise from the bottom as sheets, settings fills the screen; both clear the notch and the home bar */
+@media (max-width: 600px) {
+  #head { padding-top: max(8px, env(safe-area-inset-top)); }
+  #dock { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #side { padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #drawer { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  dialog:not(.settings):not(.picture) {
+    position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: 100%; height: auto;
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain;
+    border-radius: 24px 24px 0 0; border-width: 1px 0 0; padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
+    transform: translateY(28px); box-shadow: 0 -12px 40px rgba(15, 18, 28, .18); }
+  dialog:not(.settings):not(.picture)::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px;
+    height: 4px; margin-left: -18px; border-radius: 2px; background: var(--hair); }
+  dialog:not(.settings):not(.picture)[open] { transform: none; }
+  dialog:not(.settings):not(.picture) .row { gap: 10px; margin-top: 18px; }
+  dialog:not(.settings):not(.picture) .row .btn { flex: 1 1 0; min-height: 46px; justify-content: center; }
+  dialog:not(.settings):not(.picture) .row .ask { flex-basis: 100%; margin-right: 0; }
+  dialog .choices, .list { max-height: none; }
+  dialog.settings { inset: 0; margin: 0; width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh;
+    border-radius: 0; border-width: 0; padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom); }
+  .settings-close { top: calc(12px + env(safe-area-inset-top)); }
+  dialog.picture { height: 100dvh; width: 100vw; inset: 0; border-radius: 0; }
+  #toasts { inset: calc(env(safe-area-inset-top) + 60px) auto auto 50%; max-width: calc(100vw - 24px); }
+  dialog.settings .card:is(:has(> .btn ~ .btn), :has(> .seg)) { flex-wrap: wrap; gap: 10px 16px; }
+  dialog.settings .card:is(:has(> .btn ~ .btn), :has(> .seg)) .what { flex-basis: 100%; }
+  .toast { max-width: 100%; }
+  /* the composer's chips share one line: the branch and the model keep what they can of their names */
+  #composer .bar { gap: 4px; margin-left: -6px; }
+  #composer .bar .chip { padding: 4px 8px; }
+  #composer .bar #model { max-width: none; flex: 0 1 auto; gap: 4px; }
+  #composer .bar #model .model-logo { display: none; }
+  #composer .bar > .chip:not(#model) { flex: 0 1 auto; max-width: 38%; }
+  .starters { gap: 8px; padding: 0 6px; }
+  #drawer > header { flex-wrap: nowrap; gap: 4px; }
+  #drawer.tabbed > header > h2 { display: none; }
+  .drawer-tabs { flex: 0 1 auto; min-width: 0; }
+  .drawer-tabs button { padding: 6px 11px; }
+  .code-bar button, .say .copy-all, .you .acts button { min-width: 36px; min-height: 36px; }
+}
