@@ -56,7 +56,7 @@ class Side:
             subprocess.run(["git", "commit", "-q", "-m", "first"], cwd=self.work, check=True, env=fixed)
         self.srv = diff.Scripted(script)
         cfg = {"api_base": self.srv.url, "api_key_env": KEY_ENV, "auth": "api_key", "model": "fake",
-               "session_titles": "off", **(settings or {})}
+               "session_titles": "off", "web_theme": "dark", **(settings or {})}
         (self.home / "config.json").write_text(json.dumps(cfg))
         env = {k: v for k, v in os.environ.items() if not k.startswith(("FREEHAND_", "OPENAI_", "ANTHROPIC_"))}
         env.update({"HOME": str(root / "home"), "FREEHAND_HOME": str(self.home), KEY_ENV: "sk-test", "LANG": "C.UTF-8",

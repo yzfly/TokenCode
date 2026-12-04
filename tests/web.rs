@@ -87,7 +87,7 @@ fn only_the_holder_of_the_token_on_this_host_is_answered() {
     assert!(raw.contains(&format!("Set-Cookie: freehand_token_{}={}; HttpOnly; SameSite=Strict; Path=/", web.port, web.token)), "{raw}");
     let (status, page) = http(&web, "GET", "/", &[("Cookie", format!("freehand_token_{}={}", web.port, web.token))], None);
     assert_eq!(status, 200);
-    assert!(page.contains("<html lang=\"en\" data-theme=\"dark\">"));
+    assert!(page.contains("<html lang=\"en\">"), "with no theme chosen the page follows the system");
 }
 
 #[test]

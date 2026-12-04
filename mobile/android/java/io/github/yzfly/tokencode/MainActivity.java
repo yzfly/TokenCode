@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.graphics.Color;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -23,6 +25,49 @@ public final class MainActivity extends Activity implements Agent.Listener {
     private String shown;
     private ValueCallback<Uri[]> picking;
 
+    /** Tells the shell the page's background, so the system bars match the theme the page is showing. */
+    private static final String REPORT_THEME =
+            "(function(){if(window.__tcShell)return;window.__tcShell=1;"
+            + "var last='';function tell(){var c=getComputedStyle(document.body).backgroundColor;"
+            + "if(c!==last){last=c;TokenCodeShell.background(c);}}"
+            + "new MutationObserver(tell).observe(document.documentElement,{attributes:true});"
+            + "matchMedia('(prefers-color-scheme: dark)').addEventListener('change',tell);"
+            + "setInterval(tell,1500);tell();})()";
+
+    /** Closes the topmost dialog or drawer; false when there is none. */
+    private static final String CLOSE_OVERLAY =
+            "(function(){var d=document.querySelector('dialog[open]');"
+            + "if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();return true;}"
+            + "var s=document.getElementById('scrim');if(s){var c=getComputedStyle(s);"
+            + "if(c.display!=='none'&&c.visibility!=='hidden'&&c.pointerEvents!=='none'&&c.opacity!=='0'){s.click();return true;}}"
+            + "return false;})()";
+
+    private final class Shell {
+        @JavascriptInterface
+        public void background(String css) {
+            String[] parts = css.replaceAll("[^0-9.,]", "").split(",");
+            if (parts.length < 3) {
+                return;
+            }
+            try {
+                int color = Color.rgb(Math.round(Float.parseFloat(parts[0])), Math.round(Float.parseFloat(parts[1])), Math.round(Float.parseFloat(parts[2])));
+                runOnUiThread(() -> tint(color));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+    }
+
+    private void tint(int color) {
+        boolean light = Color.luminance(color) > 0.5f;
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+        getWindow().getDecorView().setBackgroundColor(color);
+        int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(light ? decor.getSystemUiVisibility() | flags : decor.getSystemUiVisibility() & ~flags);
+        web.setBackgroundColor(color);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -40,6 +85,8 @@ public final class MainActivity extends Activity implements Agent.Listener {
         settings.setTextZoom(100);
         web.setBackgroundColor(getColor(R.color.surface));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.addJavascriptInterface(new Shell(), "TokenCodeShell");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -56,6 +103,7 @@ public final class MainActivity extends Activity implements Agent.Listener {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                view.evaluateJavascript(REPORT_THEME, null);
                 web.setVisibility(View.VISIBLE);
                 splash.setVisibility(View.GONE);
             }
@@ -128,11 +176,11 @@ public final class MainActivity extends Activity implements Agent.Listener {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) {
-            web.goBack();
-        } else {
-            moveTaskToBack(true);
-        }
+        web.evaluateJavascript(CLOSE_OVERLAY, closed -> {
+            if (!"true".equals(closed)) {
+                moveTaskToBack(true);
+            }
+        });
     }
 
     @Override

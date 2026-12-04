@@ -424,7 +424,7 @@ impl Hub {
             "trust": cwd.map(settings::trust).map_or(Value::Null, |t| json!(t)),
             "project": cwd.map(settings::project_key),
             "efforts": EFFORTS,
-            "theme": s.get("web_theme").filter(|v| truthy(v)).cloned().unwrap_or(json!("dark")),
+            "theme": s.get("web_theme").filter(|v| truthy(v)).cloned().unwrap_or(json!("system")),
             "show_thinking": s.get("show_thinking").filter(|v| truthy(v)).cloned().unwrap_or(json!("full")),
             "ready": self.ready(&s), "git": cwd.is_some_and(|c| settings::git_root(c).is_some())}))
     }
@@ -1292,7 +1292,7 @@ fn read_body(req: &Request, reader: &mut BufReader<TcpStream>) -> Res<Map<String
 
 /// The page with the chosen theme already on it, for the first paint.
 fn themed(page: &[u8]) -> Vec<u8> {
-    let theme = settings::load_settings().get("web_theme").filter(|v| truthy(v)).map(str_of).unwrap_or_else(|| "dark".into());
+    let theme = settings::load_settings().get("web_theme").filter(|v| truthy(v)).map(str_of).unwrap_or_else(|| "system".into());
     if theme != "light" && theme != "dark" {
         return page.to_vec();
     }

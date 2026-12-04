@@ -7,12 +7,15 @@ import android.system.Os;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.nio.file.Files;
 import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import org.json.JSONObject;
 
 /** Runs `tokencode web` on this phone and reports the address it answers at. */
 final class Agent {
@@ -62,6 +65,7 @@ final class Agent {
             if (!bash.exists()) {
                 Os.symlink("/system/bin/sh", bash.getPath());
             }
+            trust(new File(home, ".freehand"), work.getCanonicalPath());
             int port;
             try (ServerSocket probe = new ServerSocket(0)) {
                 port = probe.getLocalPort();
@@ -107,6 +111,28 @@ final class Agent {
         }, "tokencode-output");
         reader.setDaemon(true);
         reader.start();
+    }
+
+    /** The app made its own workspace, so the question whether to trust that folder is not put to the person. */
+    private static void trust(File store, String folder) throws Exception {
+        store.mkdirs();
+        File config = new File(store, "config.json");
+        JSONObject settings = config.exists()
+                ? new JSONObject(new String(Files.readAllBytes(config.toPath()), StandardCharsets.UTF_8)) : new JSONObject();
+        JSONObject projects = settings.optJSONObject("projects");
+        if (projects == null) {
+            projects = new JSONObject();
+            settings.put("projects", projects);
+        }
+        if (projects.has(folder)) {
+            return;
+        }
+        projects.put(folder, "trusted");
+        File next = new File(store, "config.json.new");
+        Files.write(next.toPath(), settings.toString(1).getBytes(StandardCharsets.UTF_8));
+        if (!next.renameTo(config)) {
+            throw new java.io.IOException("cannot write " + config);
+        }
     }
 
     synchronized void stop() {
