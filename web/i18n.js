@@ -500,10 +500,15 @@
     "Search in the sidebar": "在侧栏中搜索", "Start without a project": "不属于任何项目",
     "A folder on this machine to work in, as a path.": "这台机器上的工作文件夹，填写路径。",
     "Wrap lines": "自动换行", "Unwrap lines": "取消换行", "Copy code": "复制代码", "Copied": "已复制",
-    "in that turn": "在那一轮中", "now": "刚刚", "Show in folder": "在文件夹中显示",
+    "in that turn": "在那一轮中", "now": "刚刚", "Path copied": "路径已复制", "Reply copied": "回复已复制",
+    "Code copied": "代码已复制", "idle": "空闲", "File actions": "文件操作", "Commit staged files?": "提交已暂存的文件？",
+    "Commit": "提交",
+    "Git hooks and signing run as configured. Only the index is committed.": "Git 钩子与签名按你的配置运行，只提交已暂存的内容。",
+    "Parallel conversations sharing a folder can overlap. A worktree isolates files and the Git index while sharing repository history.":
+      "共用同一文件夹的并行会话可能互相覆盖。工作树会隔离文件与 Git 暂存区，同时共享仓库历史。", "Show in folder": "在文件夹中显示",
   });
   patterns.push(
-    [/^Menu of (.+)$/, "$1 的菜单"], [/^Comment on line (\d+)$/, "评论第 $1 行"],
+    [/^Menu of (.+)$/, "$1 的菜单"], [/^Read only · (.+)$/, "只读 · $1"], [/^Close (\S+\.\w+)$/, "关闭 $1"], [/^Comment on line (\d+)$/, "评论第 $1 行"],
     [/^([^\n]+)\nModel and reasoning effort(?:\n([\s\S]*))?$/, (m, a, b) => `${a}\n模型与推理强度${b ? "\n" + b : ""}`], [/^More for (.+)$/, "$1 的更多操作"],
     [/^Current connection · (.+)$/, "当前连接 · $1"],
     [/^(\d+) files? changed$/, "$1 个文件有改动"], [/^(.+) does not exist\.$/, "$1 不存在。"],
@@ -534,7 +539,7 @@
         if (node.nodeValue !== value) node.nodeValue = value;
       }
       for (const node of root.querySelectorAll("[placeholder],[aria-label],[title]")) {
-        if (node.closest(excluded) && node.id !== "input" && node.tagName !== "BUTTON") continue;
+        if (node.closest(excluded) && node.id !== "input" && node.tagName !== "BUTTON" && !node.classList.contains("d-num")) continue;
         for (const key of ["placeholder", "aria-label", "title"]) {
           const originalKey = "data-i18n-" + key;
           const now = node.getAttribute(key);
