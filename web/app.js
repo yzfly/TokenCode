@@ -3048,12 +3048,7 @@ function welcome(still = false) {
     box.append(setup);
     return box;
   }
-  const title = el("h2", "welcome-title welcome-tagline");
-  const lettering = el("img");
-  lettering.src = "welcome-tagline.svg";
-  lettering.alt = "Give the model a freehand!";
-  title.append(lettering);
-  box.append(title);
+  box.append(el("h2", "welcome-title", "What shall we work on?"));
   if (!still) window.freehandWelcomeMotion?.(box);
   if (view.overview) {                                // the next session's project, or its own persistent folder
     const where = el("button", "chip where");
@@ -3065,7 +3060,32 @@ function welcome(still = false) {
     where.addEventListener("click", () => pickProject(where));
     box.append(where);
   }
+  if (view.cwd) box.append(starters());
   return box;
+}
+
+// Ways to begin in a project: each puts a first message in the composer, to edit or send as it is
+const STARTERS = [
+  ["Explain this project", "Explain how this project is organised and where I should start reading.",
+    "讲讲这个项目是怎么组织的，我应该从哪里开始读。"],
+  ["Find a bug", "Look for a likely bug in this project and show me how to fix it.",
+    "在这个项目里找一个可能的 bug，并告诉我怎么修。"],
+  ["Add tests", "Find code here that has no tests and write tests for it.", "找出这里还没有测试的代码，为它补上测试。"],
+  ["Review my changes", "Review my uncommitted changes and point out anything risky.", "检查我未提交的改动，指出有风险的地方。"]];
+function starters() {
+  const row = el("div", "starters");
+  for (const [label, en, zh] of STARTERS) {
+    const chip = el("button", "chip starter", label);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      const input = $("input");
+      input.value = document.documentElement.lang === "zh-CN" ? zh : en;
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    });
+    row.append(chip);
+  }
+  return row;
 }
 
 // The welcome page's project picker: a panel of its own, as the model picker is, so that a long list scrolls under

@@ -35,6 +35,8 @@
     "More actions…": "更多操作…", "Export…": "导出…", "Loading changes…": "正在加载改动…",
     "Archived conversations": "已归档会话", "Search in the sidebar": "在侧栏中搜索",
     "Welcome to TokenCode": "欢迎使用 TokenCode", "Give the model a freehand.": "让模型放手去做。",
+    "What shall we work on?": "今天想做点什么？", "Explain this project": "讲讲这个项目", "Find a bug": "找个 bug",
+    "Add tests": "补充测试", "Review my changes": "检查我的改动",
     "Your model. Your files. Room to get things done.": "用你选择的模型，在你的文件里，把想法变成成果。",
     "Local file": "本地文件", "Attached files": "附件",
     "Add images or files (or paste, or drop them here)": "添加图片或文件（也可以粘贴或拖入）",
