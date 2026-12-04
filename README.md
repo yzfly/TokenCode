@@ -7,11 +7,12 @@ makes, and appends the results. It is the Rust implementation of Microsoft's
 [FreeHand](https://github.com/microsoft/FreeHand) (MIT) and builds to one static binary of about 3 MB, so a sandbox needs
 no Python to run it.
 
-TokenCode runs headless (`tokencode -p`). The interactive terminal interface, the web interface and its background
-server, the `doctor`, `gc`, `update` and `check` commands, and mid-turn steering over WebSocket are not ported yet;
+`tokencode` opens the interactive session in the terminal; `tokencode -p` runs headless. The web interface and its
+background server, the `doctor`, `gc`, `update` and `check` commands, and mid-turn steering over WebSocket are not ported yet;
 `PORTING.tsv` has the status of every FreeHand module.
 
 ```
+tokencode                           # the interactive session (`tokencode "task"` sends a first message; -c, --resume)
 tokencode -p "task"                 # a new session; activity on stderr, the final reply on stdout
 tokencode -p "task" --json          # one JSON event per line on stdout, ending with a result line
 tokencode -c -p "next"              # the next message of the latest session started in this directory
@@ -46,6 +47,9 @@ command name `tokencode` (`tokencode login`) where FreeHand's name `freehand`.
 
 ## What is ported
 
+- The interactive terminal session: streamed replies as Markdown, each command with its output, context edits, Esc to
+  stop, messages typed mid-turn delivered at the model's next step, `/` commands and `@` files, history, resume with the
+  conversation replayed, a footer with the model, the context bar and the cost.
 - The runtime loop with every stop condition (max turns, max cost, context full, refusal, usage limit, three empty
   replies), retries and backoff at the request, stream and connection layers, the HTTP 400 repairs (unpaired tool
   calls, rejected images, rejected reasoning, a rejected transcript edit reverted to the last accepted one), harness
@@ -70,7 +74,8 @@ scenario runs `tokencode` alone through every command family: a skill and an MCP
 call through `tokencode mcp call`, then `sessions`, `trace --verify` and `stats` on that session.
 
 ```
-cargo build && cargo test      # unit tests, plus tokencode against fake MCP, auth and model servers and golden output
+cargo build && cargo test      # unit tests, tokencode against fake MCP, auth and model servers, golden output, and
+                               # the interactive session in a pseudo-terminal (tests/tui.rs)
 python3 tests/differential/diff.py --freehand PATH/TO/FreeHand --python PATH/TO/venv/bin/python --tokencode target/debug/tokencode
 FREEHAND=PATH/TO/venv/bin/freehand tests/differential/mcp_cmp.sh   # mcp and skills output, command by command
 scripts/regen_golden.sh PATH/TO/venv/bin/freehand && git diff tests/golden   # goldens still FreeHand's
