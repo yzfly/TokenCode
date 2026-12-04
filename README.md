@@ -7,8 +7,8 @@ makes, and appends the results. It is the Rust implementation of Microsoft's
 [FreeHand](https://github.com/microsoft/FreeHand) (MIT) and builds to one static binary of about 3 MB, so a sandbox needs
 no Python to run it.
 
-TokenCode runs headless (`tokencode -p`). The interactive terminal interface, the web interface and its background
-server, the `doctor`, `gc`, `update` and `check` commands, and mid-turn steering over WebSocket are not ported yet;
+TokenCode runs headless (`tokencode -p`) and serves FreeHand's web interface (`tokencode web`). The interactive
+terminal interface, the web interface's background server for the desktop app, the `doctor`, `gc`, `update` and `check` commands, and mid-turn steering over WebSocket are not ported yet;
 `PORTING.tsv` has the status of every FreeHand module.
 
 ```
@@ -17,6 +17,7 @@ tokencode -p "task" --json          # one JSON event per line on stdout, ending 
 tokencode -c -p "next"              # the next message of the latest session started in this directory
 tokencode --resume ID -p "next"     # ... of a session by ID prefix; add --fork to go on in a copy
 tokencode runtime                   # container mode: run the session laid out in $FREEHAND_SESSION
+tokencode web [--port N] [--no-open] # the sessions of this machine in a browser, served on 127.0.0.1 only
 ```
 
 `--model`, `--effort`, `--provider {openai-responses,anthropic,openai-chat}`, `--api-base` and `--api-key-env` work
@@ -59,6 +60,10 @@ command name `tokencode` (`tokencode login`) where FreeHand's name `freehand`.
 - Sign-in with ChatGPT (PKCE with a loopback callback, refresh, revoke) and saved API keys, connection profiles,
   the model cache and catalog sync, session export to Markdown and HTML, the call-trace reader, usage stats.
 
+- The web interface: FreeHand's page (web/, embedded in the binary) over the same HTTP API, server-sent events,
+  undo snapshots, the Git and file workbench and integrated terminals. Each turn of a session runs in a
+  `tokencode _turn` process of its own, so several sessions work at once and Stop interrupts only its own.
+
 `PORTING.tsv` lists every FreeHand module with its status and what is left out.
 
 ## Verifying against FreeHand
@@ -73,6 +78,8 @@ call through `tokencode mcp call`, then `sessions`, `trace --verify` and `stats`
 cargo build && cargo test      # unit tests, plus tokencode against fake MCP, auth and model servers and golden output
 python3 tests/differential/diff.py --freehand PATH/TO/FreeHand --python PATH/TO/venv/bin/python --tokencode target/debug/tokencode
 FREEHAND=PATH/TO/venv/bin/freehand tests/differential/mcp_cmp.sh   # mcp and skills output, command by command
+python3 tests/differential/web_cmp.py --freehand PATH/TO/FreeHand --python PATH/TO/venv/bin/python --tokencode target/debug/tokencode
+                                   # `tokencode web` and `freehand web`: replies, event streams, model requests
 scripts/regen_golden.sh PATH/TO/venv/bin/freehand && git diff tests/golden   # goldens still FreeHand's
 python3 scripts/gen_pricing.py --check                             # the price table still FreeHand's
 ```

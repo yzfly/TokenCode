@@ -1338,3 +1338,31 @@ fn connection_models(hub: &Hub, request: &Map<String, Value>) -> Res<Value> {
         Err(_) => Err(wb("Could not load models. Check the endpoint, credentials and network. This service may not support model discovery; a model ID can still be entered manually.", 502)),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shlex_splits_as_python_does() {
+        assert_eq!(shlex_split(r#"server --x 'a b' "c \"d\"" e\ f"#).unwrap(), ["server", "--x", "a b", "c \"d\"", "e f"]);
+        assert_eq!(shlex_split("a 'b").unwrap_err(), "No closing quotation");
+        assert!(shlex_split("  ").unwrap().is_empty());
+    }
+
+    #[test]
+    fn csv_reads_quotes_and_line_breaks_inside_fields() {
+        let rows = csv_rows("a,\"b,c\",\"say \"\"hi\"\"\"\r\n1,\"two\nlines\",3\n\nlast", ',');
+        assert_eq!(rows, vec![vec!["a", "b,c", "say \"hi\""], vec!["1", "two\nlines", "3"], vec![], vec!["last"]]);
+        assert_eq!(csv_rows("x\ty", '\t'), vec![vec!["x", "y"]]);
+    }
+
+    #[test]
+    fn endpoints_are_https_or_loopback() {
+        assert_eq!(endpoint(&json!("https://example.com/v1/")).unwrap(), "https://example.com/v1");
+        assert!(endpoint(&json!("http://localhost:11434/v1")).is_ok());
+        for bad in ["http://example.com", "https://u:p@example.com", "https://example.com/?k=1", "ftp://x"] {
+            assert!(matches!(endpoint(&json!(bad)), Err(Fail::Workbench(m, 400)) if m == "Invalid endpoint URL."), "{bad}");
+        }
+    }
+}

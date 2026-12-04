@@ -492,3 +492,22 @@ pub fn item_summary(item: &Value) -> Value {
     }
     json!({"kind": kind, "chars": size, "preview": preview, "images": images})
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bash_results_split_into_output_and_status() {
+        assert_eq!(bash_parts("hi\n[exit 0, 0.1s]"), ("hi".into(), true, "0.1s".into()));
+        assert_eq!(bash_parts("boom\n[exit 2, 1.5s]"), ("boom".into(), false, "exit 2 · 1.5s".into()));
+        assert_eq!(bash_parts("no status"), ("no status".into(), false, "not run".into()));
+    }
+
+    #[test]
+    fn long_output_keeps_both_ends() {
+        let text = "a".repeat(30) + &"b".repeat(30);
+        assert_eq!(clip(&text, 20), format!("{}\n… 40 characters …\n{}", "a".repeat(10), "b".repeat(10)));
+        assert_eq!(clip("short", 20), "short");
+    }
+}

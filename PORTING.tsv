@@ -8,30 +8,30 @@ runtime/shellenv.py	43	src/shellenv.rs	core	done
 runtime/wsclient.py	209	-	core	not ported: WebSocket mode only serves an interface someone types into; tokencode runs headless over HTTP
 meter.py	333	src/tui.rs	tui	todo: this is the terminal's context-meter animation; pricing and cost accounting live in agent.py and are ported in src/pricing.rs (scripts/gen_pricing.py --check compares the table with FreeHand's)
 hooks.py	91	src/hooks.rs	core	done: on_session_start, pre_bash, post_bash; post_turn fires only in the interactive UI
-session.py	912	src/session.rs, src/settings.rs, src/models.rs, src/export.rs	core, account	partial: on-disk layout, create, info, find, for_cwd, all_sessions, fork, set_title, context block (AGENTS.md; skills from src/skills.rs, MCP note from src/mcp.rs), trust, new_config, credentials_problem, save_setting, export_markdown, models refresh and catalog sync; not ported: trash (the web's delete; `sessions rm` deletes, as freehand's does), auto_title, save_session_setting, the interactive trust prompt that calls set_trust
-connections.py	226	src/connections.rs	account, web	partial: profile switching for `tokencode login --default` (materialize, activate, switch_provider) and sync on every settings write; not ported: editing profiles (the web settings)
+session.py	912	src/session.rs, src/settings.rs, src/models.rs, src/export.rs	core, account	partial: on-disk layout, create, info, find, for_cwd, all_sessions, fork, set_title, context block (AGENTS.md; skills from src/skills.rs, MCP note from src/mcp.rs), trust, new_config, credentials_problem, save_setting, export_markdown, models refresh and catalog sync; the web's trash, auto_title and save_session_setting are in src/server.rs, src/suggestions.rs and src/control.rs; not ported: the interactive trust prompt that calls set_trust
+connections.py	226	src/connections.rs	account, web	partial: profile switching for `tokencode login --default` (materialize, activate, switch_provider) and sync on every settings write; the web's profile editing (overview, save, activate, delete, model list) in src/workbench.rs
 inputs.py	270	src/tui.rs	tui	todo: input completion, history, clipboard and image paths of the terminal UI; `freehand -p` attaches no images, so tokencode -p does not either
 mcp.py	442	src/mcp.rs	tools	done: `tokencode mcp list|add|remove|tools|call` and the first message's MCP note; tests/differential/mcp_cmp.sh matches freehand
-daemon.py	165	src/daemon.rs	tools	partial: the persistent MCP server daemon (`tokencode mcp _daemon`, which lives in mcp.py upstream); the web background server needs src/server.rs
+daemon.py	165	src/daemon.rs	tools	partial: the persistent MCP server daemon (`tokencode mcp _daemon`, which lives in mcp.py upstream); the web's background server (web --background) is not ported
 usercommands.py	106	src/usercommands.rs	tools	partial: library done and tested; only the interactive front ends expand /commands, and they are not ported
 runtime/auth.py	423	src/auth.rs	account	done: ChatGPT sign-in (PKCE, loopback callback), refresh, revoke, saved API keys; the runtime signs with it
 export.py	369	src/export.rs, src/markdown.rs, src/export.css	account	done: Markdown and HTML export; goldens from FreeHand (scripts/regen_golden.sh)
 stats.py	150	src/stats.rs	account	done: FreeHand, Codex and Claude Code usage; cost from src/pricing.rs at standard rates
-cli.py	1150	src/cli/, src/account.rs, src/sessions.rs, src/tracecmd.rs, src/cliargs.rs	all	partial: -p, --json, -c, --resume, --fork, --model, --effort, --provider, --api-base, --api-key-env, the settings check, and login, logout, status, models, sessions, trace, stats, mcp, skills, runtime, each with --help; not ported: the interactive session (tui), web, doctor, gc, update, check
-control.py	1098	src/control.rs	web	todo
-server.py	1148	src/server.rs	web	todo
-ui.py	3081	src/ui/ (embedded web page)	web	todo
-workbench.py	721	src/workbench.rs	web	todo
-workbench_state.py	89	src/workbench.rs	web	todo
-snapshots.py	352	src/snapshots.rs	web	todo
-gitflow.py	228	src/gitflow.rs	web	todo
-terminals.py	108	src/terminals.rs	web	todo
-terminal_child.py	17	src/terminals.rs	web	todo
+cli.py	1150	src/cli/, src/account.rs, src/sessions.rs, src/tracecmd.rs, src/cliargs.rs	all	partial: -p, --json, -c, --resume, --fork, --model, --effort, --provider, --api-base, --api-key-env, the settings check, and login, logout, status, models, sessions, trace, stats, mcp, skills, runtime, each with --help; web; not ported: the interactive session (tui), doctor, gc, update, check
+control.py	1098	src/control.rs, src/turn.rs, src/webui.rs	web	done: every Controller operation (send, steer and queue, unqueue, interrupt, ! shell, undo, revert, rewind, branch, configure, context, image_file, watching another process's turn); each turn runs in a `tokencode _turn` process; differences: no WebSocket steering (messages wait for the next step), the file snapshot is taken before the first model call instead of beside it, and the state read while a turn runs shows the counters of its last saved step
+server.py	1148	src/server.rs	web	done: every route, the token, cookie, Host and Origin checks; `tokencode web [--port] [--no-open] [--json]`; not ported: --background/--daemon (the desktop app's background server) and /api/shutdown; tests/differential/web_cmp.py compares replies and event streams with freehand web
+ui.py	3081	src/webui.rs (the pieces the web uses), web/ (the page, embedded by build.rs)	web	partial: history, notes, cost, plan and account text, bash_parts, said_item, the model list; the terminal interface itself is tui
+workbench.py	721	src/workbench.rs, src/wberror.rs	web	done: files, git and its operations, terminals, scripts, trash, workspaces, usage, skills, advanced settings, health
+workbench_state.py	89	src/workbench.rs	web	done with another store: the same keys, values and revision rules in $FREEHAND_HOME/workbench-state.json, not workbench.sqlite3 (no SQLite in the binary), so page drafts are not shared with freehand web
+snapshots.py	352	src/snapshots.rs	web	done: the shared store, snapshots.json and legacy snapshots.git; checkpoints made by either undo in the other
+gitflow.py	228	src/gitflow.rs	web	done
+terminals.py	108	src/terminals.rs	web	done: PTYs through libc
+terminal_child.py	17	src/terminals.rs	web	done: setsid and TIOCSCTTY in the child before exec
 tui.py	1737	src/tui.rs	tui	todo
-suggestions.py	155	src/suggestions.rs	tui	todo
+suggestions.py	155	src/suggestions.rs	web	done: the next-message prediction and session.auto_title, each in a `tokencode _oneshot` process
 style.py	170	src/style.rs	tui	todo
 terminal_theme.py	123	src/style.rs	tui	todo
 brand.py	65	src/style.rs	tui	todo
-modelicons.py	156	src/ui/	web	todo
+modelicons.py	156	src/modelicons.rs	web	done: from the bundled web/model-icons.json; build() lives in FreeHand's generator script
 integrations/harbor.py	232	-	none	not planned (Python benchmark adapter)
 desktop/ (Electron)	-	-	later	todo
