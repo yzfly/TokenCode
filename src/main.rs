@@ -16,6 +16,7 @@ mod gitflow;
 mod home;
 mod hooks;
 mod markdown;
+mod modelicons;
 mod models;
 mod mcp;
 mod pricing;
