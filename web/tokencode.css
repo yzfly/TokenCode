@@ -1,0 +1,199 @@
+/* TokenCode's look, laid over the vendored stylesheets (app.css, workbench.css, panels.css), which stay as they came.
+   Light first and airy: white and near-white surfaces, a centred reading column, soft round cards, and one accent,
+   a blue running into violet, kept for the send button, what is selected and what has focus.
+   Tokens first, then the components whose shape changes. */
+
+/* ---- tokens ---- */
+:root {
+  --bg: #ffffff; --side: #f7f8fa; --raised: #ffffff; --ink: #1f2329; --soft: #3a3f47; --muted: #555b65;
+  --faint: #676d77; --hair: #e7e9ed; --hover: rgba(31, 35, 41, .045); --press: rgba(31, 35, 41, .08);
+  --violet: #3d5ce0; --pink: #d6336c; --red: #d92d20; --ok: #12805c; --amber: #a15c07; --codebg: #f7f8fa;
+  --syntax-keyword: #a3367e; --syntax-string: #1d7a4f; --syntax-number: #9a5b13;
+  --syntax-function: #4a4fc4; --syntax-type: #1f6391;
+  --add: #e7f6ee; --del: #fdecec; --select: rgba(78, 110, 242, .2);
+  --shadow: 0 1px 2px rgba(31, 35, 41, .04), 0 10px 32px rgba(31, 35, 41, .09);
+  --fill: rgba(31, 35, 41, .045); --fill-strong: rgba(31, 35, 41, .085); --thumb: #ffffff;
+  --accent: #4e6ef2; --accent-ink: #3d5ce0; --link: #3d5ce0;
+  --grad: linear-gradient(135deg, #4e6ef2 0%, #7b5cff 100%);
+  --accent-soft: #eef2fe;            /* what is selected: a row, a tab */
+  --you: #eef2fe;                    /* the person's own messages */
+  --lift: 0 2px 6px rgba(31, 35, 41, .04), 0 12px 36px rgba(31, 35, 41, .08);
+  /* Latin from the system's UI face, Chinese from the platform's own CJK face */
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, "PingFang SC",
+          "HarmonyOS Sans SC", "HarmonyOS Sans", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC",
+          "Hiragino Sans GB", sans-serif;
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17181b; --side: #111214; --raised: #212226; --ink: #e8eaed; --soft: #c3c7cd; --muted: #a2a7af;
+    --faint: #8e939b; --hair: #2c2e33; --hover: rgba(255, 255, 255, .055); --press: rgba(255, 255, 255, .09);
+    --violet: #8fa5ff; --pink: #ff7aa8; --red: #ff6b5e; --ok: #4cc38a; --amber: #e5a443; --codebg: #1d1e22;
+    --syntax-keyword: #e59ccb; --syntax-string: #8fd0a8; --syntax-number: #e0b77a;
+    --syntax-function: #aab3ff; --syntax-type: #86c1e6;
+    --add: #12291e; --del: #34191b; --select: rgba(123, 140, 255, .3);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45);
+    --fill: rgba(255, 255, 255, .06); --fill-strong: rgba(255, 255, 255, .11); --thumb: #3a3b41;
+    --accent: #6e8bff; --accent-ink: #8fa5ff; --link: #8fa5ff;
+    --grad: linear-gradient(135deg, #5b78f5 0%, #8466ff 100%);
+    --accent-soft: #232842; --you: #262b45;
+    --lift: 0 2px 6px rgba(0, 0, 0, .25), 0 14px 40px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17181b; --side: #111214; --raised: #212226; --ink: #e8eaed; --soft: #c3c7cd; --muted: #a2a7af;
+  --faint: #8e939b; --hair: #2c2e33; --hover: rgba(255, 255, 255, .055); --press: rgba(255, 255, 255, .09);
+  --violet: #8fa5ff; --pink: #ff7aa8; --red: #ff6b5e; --ok: #4cc38a; --amber: #e5a443; --codebg: #1d1e22;
+  --syntax-keyword: #e59ccb; --syntax-string: #8fd0a8; --syntax-number: #e0b77a;
+  --syntax-function: #aab3ff; --syntax-type: #86c1e6;
+  --add: #12291e; --del: #34191b; --select: rgba(123, 140, 255, .3);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45);
+  --fill: rgba(255, 255, 255, .06); --fill-strong: rgba(255, 255, 255, .11); --thumb: #3a3b41;
+  --accent: #6e8bff; --accent-ink: #8fa5ff; --link: #8fa5ff;
+  --grad: linear-gradient(135deg, #5b78f5 0%, #8466ff 100%);
+  --accent-soft: #232842; --you: #262b45;
+  --lift: 0 2px 6px rgba(0, 0, 0, .25), 0 14px 40px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+
+/* ---- what the browser draws ---- */
+body { font-size: 14px; caret-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--select); }
+* { scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
+a { color: var(--link); }
+select:focus-visible, .find input:focus, dialog input:focus, dialog textarea:focus {
+  border-color: var(--accent); box-shadow: var(--ring); }
+
+/* ---- controls ---- */
+.btn { border-radius: 10px; padding: 7px 14px; }
+.btn.ink { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
+:root[data-theme="dark"] .btn.ink { color: #10131f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.ink { color: #10131f; } }
+.btn.ink:hover { opacity: 1; filter: brightness(1.06); }
+.icon { border-radius: 9px; }
+.chip { border-radius: 999px; padding: 4px 11px; }
+.round { border-radius: 50%; }
+.seg { border-radius: 10px; }
+.seg button { border-radius: 8px; }
+
+/* ---- the sidebar ---- */
+#side { border-right: 0; padding: 14px 12px 12px; }
+.brand { padding: 4px 2px 14px 8px; }
+.logo img { height: 22px; }
+.primary-nav { gap: 2px; margin-bottom: 18px; }
+.new, .nav-action { border-radius: 12px; font-size: 13.5px; }
+/* the way in to a new conversation: a card of its own at the top, the accent on its plus */
+.new, .new[aria-current="page"] { background: var(--raised); color: var(--ink); font-weight: 500; min-height: 42px;
+  margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--hair); box-shadow: 0 1px 2px rgba(31, 35, 41, .04); }
+.new:hover { background: var(--raised); border-color: color-mix(in srgb, var(--accent) 40%, var(--hair));
+  color: var(--ink); }
+.new .i, .primary-nav .new .i { color: var(--accent-ink); width: 17px; height: 17px; stroke-width: 2; }
+.new kbd { color: var(--faint); }
+.nav-action { padding: 8px 12px; }
+.side-head { font-size: 12px; color: var(--faint); padding-left: 10px; }
+#sessions .row { border-radius: 10px; padding-top: 7px; padding-bottom: 7px; }
+#sessions .row .name { font-size: 13.5px; }
+#sessions .row.current { background: var(--accent-soft); }
+#sessions .row.current .name { color: var(--ink); }
+dialog.settings .tabs nav button.on { background: var(--accent-soft); }
+#sessions .row .meta, .proj .none, #conversation-list .none, #project-list > .none { color: var(--faint); }
+.proj-head { border-radius: 10px; padding-top: 6px; padding-bottom: 6px; }
+.side-foot #settings { border-radius: 10px; }
+
+/* ---- the header ---- */
+#head { min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+#head h1 { font-size: 14.5px; font-weight: 600; }
+
+/* ---- the reading column ---- */
+#log > *, #dock > * { max-width: 800px; }
+#log { padding-top: 24px; }
+
+/* the person's messages: a soft tinted bubble on the right */
+/* the column is centred by margins on every child; a bubble keeps its right edge on the column's */
+#log > .you:not(.has-files) { width: fit-content; margin-left: auto; margin-right: max(0px, (100% - 800px) / 2); }
+.you { max-width: min(82%, 640px); padding: 11px 16px;
+  background: var(--you); border: 0; border-radius: 20px 20px 6px 20px; font-size: var(--user-font-size, 14px); line-height: 1.6;
+  color: var(--ink); }
+.you.queued { outline: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: -1.5px; }
+.you.has-files { max-width: 100%; width: 100%; margin-left: 0; padding: 0; background: none; border-radius: 0; }
+.you.has-files > .text { max-width: min(82%, 640px); border: 0; background: var(--you);
+  border-radius: 20px 20px 6px 20px; }
+.you .sent-file { border-radius: 14px; background: var(--raised); }
+
+/* the model's replies: plain text on the page, no bubble */
+.say { line-height: 1.75; }             /* the size is the reader's own (Appearance) */
+.say h1 { font-size: 20px; } .say h2 { font-size: 17.5px; } .say h3 { font-size: 16px; }
+.say h1, .say h2, .say h3, .say h4 { margin: 22px 0 8px; }
+.say blockquote { border-left: 0; padding: 8px 14px; border-radius: 12px; background: var(--side); color: var(--soft); }
+.say blockquote > :first-child { margin-top: 0; } .say blockquote > :last-child { margin-bottom: 0; }
+.say :not(pre) > code, .step code { border-radius: 6px; background: var(--fill-strong); }
+.say .table { border: 1px solid var(--hair); border-radius: 12px; }
+.say table { width: 100%; }
+.say th, .say td { padding: 8px 14px; }
+.say th { background: var(--side); color: var(--soft); }
+.say tbody tr:last-child td { border-bottom: 0; }
+.say.finish { border-left: 0; padding: 10px 14px; border-radius: 12px;
+  background: color-mix(in srgb, var(--ok) 8%, transparent); }
+
+/* code, tool output and diffs: round cards with a quiet border */
+.code { border-radius: 14px; border-color: var(--hair); }
+.code-bar { padding: 8px 14px 2px; font-size: 12px; }
+.code pre { padding: 6px 16px 14px; font-size: 13px; }
+
+/* the work behind a reply: one line that opens onto a card */
+.turn > summary { padding: 5px 12px; border-radius: 999px; background: var(--fill); color: var(--muted);
+  font-size: 12.5px; }
+.turn > summary:hover { background: var(--fill-strong); color: var(--ink); }
+.turn[open] { border-bottom: 0; padding-bottom: 0; margin-bottom: 18px; }
+.turn[open] > .body { margin-top: 10px; padding: 10px 14px 10px 16px; border: 1px solid var(--hair);
+  border-radius: 14px; background: var(--side); }
+.step::before { background: var(--side); }
+.step pre { border-radius: 10px; background: var(--raised); }
+.step.running::before { border-color: var(--accent); background: var(--accent); }
+.step.running .status { color: var(--accent-ink); }
+.step .cmd b { color: var(--accent-ink); }
+.retry-status, .transport-warning { border-left: 0; border-radius: 12px;
+  background: color-mix(in srgb, var(--amber) 9%, transparent); padding: 10px 14px; }
+.ctx::before { background: linear-gradient(90deg, transparent, #4e6ef2); }
+.ctx::after { background: linear-gradient(90deg, #7b5cff, transparent); }
+
+/* ---- the composer: a large rounded field with a soft shadow, tools on the left, a round send on the right ---- */
+#dock { padding-bottom: 16px; }
+#composer { border-radius: 24px; padding: 14px 12px 10px 18px; border: 1px solid var(--hair);
+  box-shadow: var(--lift); }
+#composer:focus-within { border-color: color-mix(in srgb, var(--accent) 45%, var(--hair));
+  box-shadow: var(--lift); }
+#input { padding-bottom: 16px; }
+#composer .bar { align-items: center; }
+#composer .bar > .icon, #composer .bar > .chip { margin-bottom: 0; }
+#attach { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--hair); color: var(--soft); }
+#attach:hover { background: var(--hover); color: var(--ink); }
+#send { width: 36px; height: 36px; border-radius: 50%; background: var(--grad); color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+#send:hover:not(:disabled) { opacity: 1; filter: brightness(1.06); }
+#send.empty, #send.empty:hover { opacity: 1; background: var(--fill-strong); color: var(--faint); box-shadow: none; }
+#send svg.i { width: 18px; height: 18px; stroke-width: 2.1; }
+#send.stop { background: var(--ink); color: var(--bg); box-shadow: none; }
+#hint { color: var(--faint); }
+
+/* ---- the welcome page: centred, a short greeting, ways to begin ---- */
+.welcome-brand { width: min(220px, 60%); margin-bottom: 26px; }
+.welcome-title { font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; letter-spacing: -.02em; margin-bottom: 6px; }
+.welcome .where { margin-top: 10px; }
+.starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px auto 4px;
+  max-width: 640px; }
+.chip.starter { padding: 7px 15px; font-size: 13.5px; color: var(--soft); background: var(--raised);
+  border-color: var(--hair); }
+.chip.starter:hover { color: var(--ink); background: var(--raised);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--hair)); }
+.setup-tile { border-radius: 16px; }
+.setup-tile:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--hair)); }
+
+/* ---- what opens over the page ---- */
+.pop, .menu { border-radius: 14px; box-shadow: var(--lift); }
+dialog { border-radius: 20px; }
+.toast { border-radius: 14px; }
+#drawer { border-left-color: var(--hair); }
