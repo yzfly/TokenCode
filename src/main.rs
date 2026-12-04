@@ -12,6 +12,7 @@ mod config;
 mod daemon;
 mod export;
 mod connections;
+mod gitflow;
 mod home;
 mod hooks;
 mod markdown;
@@ -29,6 +30,7 @@ mod skills;
 mod stats;
 mod tracecmd;
 mod usercommands;
+mod wberror;
 
 fn main() {
     std::process::exit(cli::main(std::env::args().skip(1).collect()));
