@@ -159,7 +159,12 @@ pub struct Agent {
     pub login_hint: String,
     user: String,
     pub provider: ProviderKind,
+    /// Messages the person sent while a turn runs (the interactive session), taken in at the model's next step.
+    pub inbox: Option<Inbox>,
 }
+
+/// Shared with the interface thread that fills it; the agent only ever takes from it.
+pub type Inbox = std::sync::Arc<std::sync::Mutex<Vec<String>>>;
 
 fn user_name() -> String {
     for var in ["LOGNAME", "USER", "LNAME", "USERNAME"] {
@@ -248,6 +253,7 @@ impl Agent {
             login_hint: "`tokencode login`".into(),
             user: user_name(),
             provider: ProviderKind::Responses,
+            inbox: None,
         })
     }
 
@@ -1266,6 +1272,16 @@ impl Agent {
         true
     }
 
+    fn take_inbox(&mut self) {
+        let Some(inbox) = &self.inbox else { return };
+        let taken = std::mem::take(&mut *inbox.lock().unwrap_or_else(|e| e.into_inner()));
+        for text in taken {
+            self.items.push(self.provider.user_text(&text));
+            self.journal("user", json!({"text": text, "queued": true, "images": 0}));
+            self.observe("delivered", json!({"text": text}));
+        }
+    }
+
     /// The person stopped the turn: close tool calls left without a result so the transcript stays valid.
     pub fn interrupted(&mut self) {
         for call_id in self.provider.open_calls(&self.items) {
@@ -1391,6 +1407,7 @@ impl Agent {
             }
             self.load_transcript_if_edited("before the call");
             self.flush_notes();
+            self.take_inbox();
             let turn = self.turn() + 1;
             self.set_turn(turn);
             if !overflow_compacted {

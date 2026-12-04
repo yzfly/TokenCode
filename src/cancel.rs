@@ -24,6 +24,11 @@ pub fn requested() -> bool {
     CANCELLED.load(Ordering::SeqCst)
 }
 
+/// Stops the running turn from another thread (the interactive session's Esc), as Ctrl-C does headless.
+pub fn request() {
+    CANCELLED.store(true, Ordering::SeqCst);
+}
+
 pub fn clear() {
     CANCELLED.store(false, Ordering::SeqCst);
 }
