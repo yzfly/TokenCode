@@ -41,8 +41,13 @@ pub fn run(_args: &[String]) -> i32 {
         let mut agent = Agent::open(&request).map_err(|e| e.to_string())?;
         agent.log_to_stderr = false;
         agent.start()?;
-        agent.items = vec![agent.provider.user_text(ask["text"].as_str().unwrap_or(""))];
-        let resp = agent.call_model().map_err(|e| format!("{e:?}"))?;
+        let text = ask["text"].as_str().unwrap_or("");
+        let resp = if ask["suggest"] == true {
+            agent.ask_once(PROMPT, text)?
+        } else {
+            agent.items = vec![agent.provider.user_text(text)];
+            agent.call_model().map_err(|e| format!("{e:?}"))?
+        };
         let digest = agent.provider.digest(&resp, false);
         Ok(json!({"text": digest.text, "calls": digest.calls.len(), "status": resp["status"]}))
     })();
@@ -52,11 +57,13 @@ pub fn run(_args: &[String]) -> i32 {
     0
 }
 
-/// One call, in its own process; None when it failed, was stopped or ran out of time.
-fn ask(config: Map<String, Value>, prompt: &str, text: &str, stop: &AtomicBool, limit: Option<Duration>) -> Option<Value> {
+/// One call, in its own process; None when it failed, was stopped or ran out of time. A suggestion is one
+/// request without tools; a title is a turn's first call.
+fn ask(config: Map<String, Value>, suggest: bool, text: &str, stop: &AtomicBool, limit: Option<Duration>) -> Option<Value> {
+    let prompt = if suggest { PROMPT } else { TITLE_PROMPT };
     let exe = std::env::current_exe().ok()?;
     let mut child = Command::new(exe).arg("_oneshot").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
-    let body = json!({"config": config, "prompt": prompt, "text": text}).to_string();
+    let body = json!({"config": config, "prompt": prompt, "text": text, "suggest": suggest}).to_string();
     let mut stdin = child.stdin.take()?;
     let _ = stdin.write_all(body.as_bytes());
     drop(stdin);
@@ -121,7 +128,7 @@ pub fn auto_title(d: &Path) -> Option<String> {
     if !said.is_empty() {
         text.push_str(&format!("\n\nThe reply began:\n{}", webui::char_slice(&said, 0, 1000)));
     }
-    let reply = ask(cfg, TITLE_PROMPT, &text, &AtomicBool::new(false), None)?;
+    let reply = ask(cfg, false, &text, &AtomicBool::new(false), None)?;
     let title = clean_title(reply["text"].as_str().unwrap_or(""));
     if title.is_empty() || reply["calls"].as_u64().unwrap_or(0) > 0 || session_title(d) {
         return None;
@@ -245,14 +252,14 @@ pub fn request(dir: &Path, turn: &str, cfg: &crate::config::Config, entries: &[V
         for (k, v) in [
             ("status_line", json!(false)), ("progress_updates", json!(false)), ("reasoning_effort", json!("low")),
             ("max_output_tokens", json!(512)), ("request_extra", json!({})), ("parallel_tool_calls", json!(true)),
-            ("stream_idle_timeout_ms", json!(15000)), ("request_max_retries", json!(0)), ("stream_max_retries", json!(0)),
+            ("stream_idle_timeout_ms", json!(15000)),
         ] {
             config.insert(k.into(), v);
         }
         let text = context(entries);
         let (dir, turn) = (dir.to_path_buf(), turn.to_string());
         std::thread::spawn(move || {
-            let reply = ask(config, PROMPT, &text, &stop, Some(TIMEOUT));
+            let reply = ask(config, true, &text, &stop, Some(TIMEOUT));
             let (mut status, mut said) = match &reply {
                 None => ("failed", String::new()),
                 Some(r) if r["calls"].as_u64().unwrap_or(0) == 0 && r["status"] == "completed" => {

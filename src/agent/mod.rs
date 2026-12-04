@@ -128,6 +128,7 @@ impl Exchange for Wire {
 
 /// The request a compaction sends: its own items, prompt and settings, the agent's transport and accounting.
 struct SummaryRequest {
+    prompt: &'static str,
     cfg: Config,
     items: Vec<Value>,
     request_ends: Vec<usize>,
@@ -597,7 +598,7 @@ impl Agent {
             Some(s) => {
                 let req = Request {
                     cfg: &s.cfg,
-                    prompt: compaction::SYSTEM,
+                    prompt: s.prompt,
                     items: &s.items,
                     tools: &json!([]),
                     session_id: &session_id,
@@ -1037,7 +1038,7 @@ impl Agent {
             cfg.set("mid_turn_steering", json!("off"));
             cfg.set("parallel_tool_calls", json!(true));
             cfg.set("request_extra", Value::Object(extra));
-            self.summary_request = Some(SummaryRequest { cfg, items, request_ends: Vec::new() });
+            self.summary_request = Some(SummaryRequest { prompt: compaction::SYSTEM, cfg, items, request_ends: Vec::new() });
             let resp = self.call_model().map_err(SummaryFailure::Stop)?;
             self.account(&resp);
             self.meta.insert("last_context_tokens".into(), last_context.clone());
@@ -1284,6 +1285,17 @@ impl Agent {
         let mut inbox = self.inbox.lock().unwrap_or_else(|e| e.into_inner());
         let n = limit.unwrap_or(inbox.len()).min(inbox.len());
         inbox.drain(..n).collect()
+    }
+
+    /// One request outside the conversation, as a compaction sends it but with `prompt`: no tools and no retries
+    /// (the web's prediction of the next message).
+    pub fn ask_once(&mut self, prompt: &'static str, text: &str) -> Result<Value, String> {
+        let (token, kind) = self.credentials(false).map_err(|e| format!("{e:?}"))?;
+        let items = vec![self.provider.user_text(text)];
+        self.summary_request = Some(SummaryRequest { prompt, cfg: self.cfg.clone(), items, request_ends: Vec::new() });
+        let out = self.send_once(token.as_deref(), kind == "chatgpt");
+        self.summary_request = None;
+        out.map_err(|e| format!("{e:?}"))
     }
 
     /// Takes up what another process did with this session since this one last saved it.

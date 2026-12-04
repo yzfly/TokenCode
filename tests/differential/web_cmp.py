@@ -498,6 +498,53 @@ def no_project_session():
         pair.close()
 
 
+PNG = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+
+
+@scenario
+def images_are_sent_kept_and_shown():
+    pair = Pair([[say("A pixel.")], [say("Again.")]])
+    try:
+        trust(pair)
+        new_session(pair)
+        pair.check("POST message with an image", lambda s: s.request(f"/api/sessions/{s.sids[0]}/message",
+                                                                     {"text": "what is it?", "images": [{"name": "p.png", "data": PNG}]}))
+        pair.events("events")
+        pair.check("GET session", lambda s: s.request(f"/api/sessions/{s.sids[0]}"))
+        pair.check("GET image", lambda s: s.request(f"/api/sessions/{s.sids[0]}/images/0001.png"))
+        pair.check("POST again with the kept picture", lambda s: s.request(f"/api/sessions/{s.sids[0]}/message",
+                                                                          {"text": "and now?", "pictures": ["0001.png"]}))
+        pair.events("events of the second")
+        pair.check("bad image", lambda s: s.request(f"/api/sessions/{s.sids[0]}/message", {"text": "x", "images": [{"data": "%%%"}]}))
+        pair.requests("requests to the model")
+    finally:
+        pair.close()
+
+
+@scenario
+def title_and_next_question():
+    pair = Pair([[say("The answer.")], [say("**Title: Counting sheep.**")], [say("count goats next")]],
+                settings={"session_titles": "auto", "next_question": True})
+    try:
+        trust(pair)
+        new_session(pair)
+        pair.check("POST message", lambda s: s.request(f"/api/sessions/{s.sids[0]}/message", {"text": "count sheep"}))
+        pair.events("events", last="title")
+
+        def ask(side):
+            state = side.request(f"/api/sessions/{side.sids[0]}")[1]["state"]
+            first = side.request(f"/api/sessions/{side.sids[0]}/suggestion", {"turn": state["suggestion_turn"]})
+            wait(lambda: any(e["type"] == "suggestion" for e in side.seen[side.sids[0]]), "the suggestion")
+            again = side.request(f"/api/sessions/{side.sids[0]}/suggestion", {"turn": state["suggestion_turn"]})
+            stale = side.request(f"/api/sessions/{side.sids[0]}/suggestion", {"turn": "old"})
+            return first, again, stale
+        pair.check("suggestion", ask)
+        pair.events("suggestion event", last="suggestion")
+        pair.requests("requests to the model")
+    finally:
+        pair.close()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--freehand", required=True)
