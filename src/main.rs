@@ -27,6 +27,7 @@ mod sessions;
 mod settings;
 mod shellenv;
 mod skills;
+mod snapshots;
 mod stats;
 mod tracecmd;
 mod usercommands;
