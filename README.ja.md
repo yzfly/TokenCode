@@ -1,0 +1,92 @@
+# TokenCode
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
+
+Rust 製のターミナル向けコーディングエージェントです。会話をモデルに送り、モデルが発行した `bash` ツール呼び出しを実行し、
+結果を会話に追記する、というループだけで動きます。Microsoft の [FreeHand](https://github.com/microsoft/FreeHand)（MIT）の
+Rust 実装で、約 3 MB の静的バイナリ 1 つにビルドされるため、サンドボックスに Python は不要です。
+
+TokenCode は現在ヘッドレス（`tokencode -p`）で動作します。対話型ターミナル UI、Web UI とそのバックグラウンドサーバー、
+`doctor`・`gc`・`update`・`check` コマンド、WebSocket による実行中の割り込みは未移植です。FreeHand の各モジュールの
+状況は `PORTING.tsv` にあります。
+
+```
+tokencode -p "task"                 # 新しいセッション。経過は stderr、最終回答は stdout
+tokencode -p "task" --json          # stdout に 1 行 1 JSON イベント、最後に result 行
+tokencode -c -p "next"              # このディレクトリで最後に開始したセッションへの次のメッセージ
+tokencode --resume ID -p "next"     # ID の前方一致でセッションを指定。--fork でコピー上で続行
+tokencode runtime                   # コンテナモード：$FREEHAND_SESSION に配置されたセッションを実行
+```
+
+`--model`、`--effort`、`--provider {openai-responses,anthropic,openai-chat}`、`--api-base`、`--api-key-env` は
+`freehand` と同じように使えます。セッション関連のコマンドも `freehand` と同じで、いずれも `--help` を受け付けます。
+
+```
+tokencode login [SERVICE]           # ChatGPT でサインイン、または API キーを保存（openai、anthropic、openrouter など）
+tokencode logout [SERVICE]          # サインアウト（リフレッシュトークンを失効）、または保存済みキーを削除
+tokencode status                    # サインイン状態、保存済みキー、新しいセッションが使う設定
+tokencode models [--sync]           # プロバイダーのモデル一覧。--sync でカタログから価格とウィンドウを取得
+tokencode sessions [list|export|rm] # このディレクトリのセッション（--all で全件）。Markdown または --html で書き出し
+tokencode trace [ID] [--verify]     # 呼び出しトレースからセッションのモデル呼び出しを再構築
+tokencode stats [--by-model]        # トークン使用量と API 価格での費用（FreeHand、Codex、Claude Code）
+tokencode mcp [list|add|remove|tools|call]
+tokencode skills                    # ここで開始したセッションに通知される skills
+```
+
+## FreeHand との互換性
+
+`tokencode` はセッションを FreeHand と同じ場所、`$FREEHAND_HOME/sessions/`（既定は `~/.freehand`）に、同じファイルを
+同じ形式で保存します：`prompt.md`、`config.json`、`session.json`、`transcript.json`、`log/journal.jsonl`、
+`.state/meta.json`、そして `$FREEHAND_HOME/trace/` の呼び出しトレース。`freehand` と `tokencode` は互いのセッションを
+引き継げ、FreeHand のトレースリーダーは `tokencode` が記録したすべてのリクエストを再構築できます。両者は同じ
+`config.json` の設定、接続プロファイル、信頼済みフォルダー、hooks、skills、MCP サーバー一覧を読み、`auth.json` の
+サインイン情報と保存済みキーを共有します（ChatGPT トークンは期限切れに先に気づいた側が更新します）。コマンドを案内する
+メッセージでは、FreeHand が `freehand` と書くところを `tokencode`（例：`tokencode login`）と書きます。
+
+## 移植済みの機能
+
+- 実行ループとすべての停止条件（最大ターン数、最大費用、コンテキスト満杯、拒否、使用量上限、3 回連続の空応答）、
+  リクエスト・ストリーム・接続の各層でのリトライとバックオフ、HTTP 400 の修復（対になっていないツール呼び出し、
+  拒否された画像、拒否された推論、拒否されたトランスクリプト編集を最後に受理された状態へ戻す）、ハーネスノートと
+  ステータス行、ジャーナル、セッションロック、Ctrl-C。
+- HTTP と SSE による 3 つのプロバイダー：OpenAI Responses、Anthropic Messages（公式 SDK のストリーミングヘルパーと
+  同じ挙動で直接実装）、OpenAI 互換の Chat Completions。各ベンダー固有の差異にも対応。
+- コンパクション、呼び出しトレース、進捗リマインダー、シェル環境ポリシー、ユーザー hooks、価格と費用。
+- セッション最初のメッセージのコンテキスト：環境、`AGENTS.md`、skills、MCP サーバー、フォルダーの信頼。
+- stdio と streamable HTTP の MCP クライアント。永続的な stdio サーバーは、0600 の Unix ソケット上のバックグラウンド
+  デーモンが保持します。ユーザーコマンドはライブラリとして提供。
+- ChatGPT サインイン（ループバックコールバック付き PKCE、更新、失効）と API キーの保存、接続プロファイル、
+  モデルキャッシュとカタログ同期、セッションの Markdown / HTML 書き出し、トレースリーダー、使用量統計。
+
+`PORTING.tsv` には FreeHand の全モジュールについて、状況と未対応の内容を記載しています。
+
+## FreeHand との照合
+
+`tests/differential/diff.py` は、スクリプトどおりに応答する同じモデル API（FreeHand 自身のフェイク）に対して FreeHand と
+`tokencode` を実行し、すべてのリクエスト、トランスクリプト、`meta.json`、ジャーナル、終了コード、stdout、`--json`
+イベントを比較します。両者でセッションを交互に引き継ぐことや、`tokencode` のトレースを FreeHand のリーダーで検査する
+ことも行います。1 つのシナリオは `tokencode` 単体ですべてのコマンド群を通します：最初のメッセージに skill と MCP
+サーバー、`tokencode mcp call` によるツール呼び出し、続いてそのセッションに対する `sessions`、`trace --verify`、`stats`。
+
+```
+cargo build && cargo test      # 単体テスト、およびフェイクの MCP・認証・モデルサーバーとゴールデン出力に対するテスト
+python3 tests/differential/diff.py --freehand PATH/TO/FreeHand --python PATH/TO/venv/bin/python --tokencode target/debug/tokencode
+FREEHAND=PATH/TO/venv/bin/freehand tests/differential/mcp_cmp.sh   # mcp と skills の出力をコマンドごとに比較
+scripts/regen_golden.sh PATH/TO/venv/bin/freehand && git diff tests/golden   # ゴールデンが FreeHand と一致したまま
+python3 scripts/gen_pricing.py --check                             # 価格表が FreeHand と一致したまま
+```
+
+Python には FreeHand がインストールされている必要があります（`uv pip install -e PATH/TO/FreeHand`）。
+
+## ビルド
+
+```
+cargo build --release
+cargo zigbuild --release --target aarch64-unknown-linux-musl   # 静的リンク、OpenSSL 不要：約 2.7 MB
+cargo zigbuild --release --target x86_64-unknown-linux-musl    # 約 3.1 MB
+```
+
+## ライセンス
+
+MIT（`LICENSE` を参照）。TokenCode は FreeHand（© Microsoft Corporation）から派生しており、その MIT ライセンスは
+`LICENSE-FreeHand` に収めています。`src/prompt.md` は FreeHand のシステムプロンプトそのままです。

@@ -1,0 +1,99 @@
+# TokenCode
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
+
+Un agente de programación para la terminal escrito en Rust: un bucle que envía la conversación al modelo, ejecuta las
+llamadas a la herramienta `bash` que este hace y añade los resultados. Es la implementación en Rust de
+[FreeHand](https://github.com/microsoft/FreeHand) (MIT), de Microsoft, y se compila en un único binario estático de unos
+3 MB, de modo que un sandbox no necesita Python para ejecutarlo.
+
+TokenCode funciona sin interfaz (`tokencode -p`). La interfaz interactiva de terminal, la interfaz web y su servidor en
+segundo plano, los comandos `doctor`, `gc`, `update` y `check`, y la intervención a mitad de turno por WebSocket aún no
+están portados; `PORTING.tsv` recoge el estado de cada módulo de FreeHand.
+
+```
+tokencode -p "task"                 # una sesión nueva; la actividad va a stderr y la respuesta final a stdout
+tokencode -p "task" --json          # un evento JSON por línea en stdout, terminando con una línea result
+tokencode -c -p "next"              # el siguiente mensaje de la última sesión iniciada en este directorio
+tokencode --resume ID -p "next"     # ... de una sesión por prefijo de ID; con --fork continúa en una copia
+tokencode runtime                   # modo contenedor: ejecuta la sesión preparada en $FREEHAND_SESSION
+```
+
+`--model`, `--effort`, `--provider {openai-responses,anthropic,openai-chat}`, `--api-base` y `--api-key-env` funcionan
+como en `freehand`. Los comandos relacionados con las sesiones también, y todos aceptan `--help`:
+
+```
+tokencode login [SERVICE]           # iniciar sesión con ChatGPT o guardar una clave de API (openai, anthropic, openrouter, ...)
+tokencode logout [SERVICE]          # cerrar sesión (revocando el token de actualización) u olvidar una clave guardada
+tokencode status                    # quién ha iniciado sesión, qué claves hay y qué usan las sesiones nuevas
+tokencode models [--sync]           # los modelos del proveedor; --sync toma precios y ventanas de un catálogo
+tokencode sessions [list|export|rm] # las sesiones de aquí (--all para todas); exporta a Markdown o --html
+tokencode trace [ID] [--verify]     # las llamadas al modelo de una sesión, reconstruidas desde su traza
+tokencode stats [--by-model]        # uso de tokens y su coste a precios de API (FreeHand, Codex, Claude Code)
+tokencode mcp [list|add|remove|tools|call]
+tokencode skills                    # las skills de las que se informa a una sesión iniciada aquí
+```
+
+## Compatible con FreeHand
+
+`tokencode` guarda sus sesiones donde lo hace FreeHand, en `$FREEHAND_HOME/sessions/` (por defecto `~/.freehand`), con los
+mismos archivos escritos del mismo modo: `prompt.md`, `config.json`, `session.json`, `transcript.json`,
+`log/journal.jsonl`, `.state/meta.json` y la traza de llamadas en `$FREEHAND_HOME/trace/`. `freehand` y `tokencode` pueden
+continuar las sesiones del otro, y el lector de trazas de FreeHand reconstruye cada petición que `tokencode` registró.
+Ambos leen los mismos ajustes de `config.json`, perfiles de conexión, carpetas de confianza, hooks, skills y lista de
+servidores MCP, y comparten el inicio de sesión y las claves guardadas en `auth.json` (el token de ChatGPT lo renueva el
+primero de los dos que lo encuentra caducado). Los mensajes que remiten a un comando nombran `tokencode`
+(`tokencode login`) donde FreeHand nombra `freehand`.
+
+## Qué está portado
+
+- El bucle de ejecución con todas las condiciones de parada (turnos máximos, coste máximo, contexto lleno, negativa,
+  límite de uso, tres respuestas vacías), reintentos y espera en las capas de petición, flujo y conexión, las reparaciones
+  de HTTP 400 (llamadas a herramientas sin pareja, imágenes rechazadas, razonamiento rechazado, una edición de la
+  transcripción rechazada que se revierte a la última aceptada), las notas del arnés y la línea de estado, el diario, el
+  bloqueo de sesión y Ctrl-C.
+- Los tres proveedores sobre HTTP y eventos enviados por el servidor: OpenAI Responses, Anthropic Messages (hablado
+  directamente, como lo hace el ayudante de streaming del SDK oficial) y Chat Completions compatible con OpenAI, con las
+  particularidades de cada proveedor.
+- Compactación, traza de llamadas, recordatorios de progreso, política de entorno del shell, hooks de usuario, precios y
+  costes.
+- El contexto del primer mensaje de una sesión: entorno, archivos `AGENTS.md`, skills, servidores MCP, confianza en carpetas.
+- El cliente MCP sobre stdio y HTTP streamable, con servidores stdio persistentes mantenidos por un demonio en segundo
+  plano sobre un socket Unix con permisos 0600; los comandos de usuario, como biblioteca.
+- Inicio de sesión con ChatGPT (PKCE con retorno por loopback, renovación, revocación) y claves de API guardadas, perfiles
+  de conexión, caché de modelos y sincronización con el catálogo, exportación de sesiones a Markdown y HTML, lector de
+  trazas y estadísticas de uso.
+
+`PORTING.tsv` enumera cada módulo de FreeHand con su estado y lo que queda fuera.
+
+## Verificación frente a FreeHand
+
+`tests/differential/diff.py` ejecuta FreeHand y `tokencode` contra la misma API de modelo guionizada (los servidores
+falsos del propio FreeHand) y compara cada petición, la transcripción, `meta.json`, el diario, el código de salida, stdout
+y los eventos de `--json`; además continúa sesiones alternando entre ambos y comprueba la traza de `tokencode` con el
+lector de FreeHand. Un escenario ejecuta solo `tokencode` por todas las familias de comandos: una skill y un servidor MCP
+en el primer mensaje, una llamada a herramienta con `tokencode mcp call`, y después `sessions`, `trace --verify` y `stats`
+sobre esa sesión.
+
+```
+cargo build && cargo test      # pruebas unitarias, y tokencode contra servidores falsos de MCP, autenticación y modelo, y salidas de referencia
+python3 tests/differential/diff.py --freehand PATH/TO/FreeHand --python PATH/TO/venv/bin/python --tokencode target/debug/tokencode
+FREEHAND=PATH/TO/venv/bin/freehand tests/differential/mcp_cmp.sh   # salida de mcp y skills, comando a comando
+scripts/regen_golden.sh PATH/TO/venv/bin/freehand && git diff tests/golden   # las salidas de referencia siguen siendo las de FreeHand
+python3 scripts/gen_pricing.py --check                             # la tabla de precios sigue siendo la de FreeHand
+```
+
+El Python debe tener FreeHand instalado (`uv pip install -e PATH/TO/FreeHand`).
+
+## Compilación
+
+```
+cargo build --release
+cargo zigbuild --release --target aarch64-unknown-linux-musl   # estático, sin OpenSSL: unos 2,7 MB
+cargo zigbuild --release --target x86_64-unknown-linux-musl    # unos 3,1 MB
+```
+
+## Licencia
+
+MIT, véase `LICENSE`. TokenCode deriva de FreeHand, © Microsoft Corporation, cuya licencia MIT se conserva en
+`LICENSE-FreeHand`; `src/prompt.md` es el prompt de sistema de FreeHand, sin cambios.

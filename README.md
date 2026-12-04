@@ -1,8 +1,11 @@
 # TokenCode
 
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
+
 A terminal coding agent in Rust: one loop that sends the conversation to the model, runs the `bash` tool calls it
 makes, and appends the results. It is the Rust implementation of Microsoft's
-[FreeHand](https://github.com/microsoft/FreeHand) (MIT) and builds to one static binary of about 3 MB, so a sandbox needs no Python to run it.
+[FreeHand](https://github.com/microsoft/FreeHand) (MIT) and builds to one static binary of about 3 MB, so a sandbox needs
+no Python to run it.
 
 TokenCode runs headless (`tokencode -p`). The interactive terminal interface, the web interface and its background
 server, the `doctor`, `gc`, `update` and `check` commands, and mid-turn steering over WebSocket are not ported yet;

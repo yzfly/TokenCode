@@ -1,0 +1,88 @@
+# TokenCode
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
+
+用 Rust 写的终端 Coding Agent：一个循环把对话发给模型，执行模型发起的 `bash` 工具调用，再把结果追加回对话。
+它是微软 [FreeHand](https://github.com/microsoft/FreeHand)（MIT）的 Rust 实现，构建产物是一个约 3 MB 的静态二进制，
+沙箱里不需要 Python 就能运行。
+
+TokenCode 目前以无界面方式运行（`tokencode -p`）。交互式终端界面、网页界面及其后台服务、`doctor`、`gc`、`update`、
+`check` 四个命令，以及通过 WebSocket 的中途插话尚未移植；`PORTING.tsv` 记录了 FreeHand 每个模块的状态。
+
+```
+tokencode -p "task"                 # 新会话；过程输出到 stderr，最终回复输出到 stdout
+tokencode -p "task" --json          # stdout 每行一个 JSON 事件，以 result 行结束
+tokencode -c -p "next"              # 给本目录最近一次会话发下一条消息
+tokencode --resume ID -p "next"     # 按 ID 前缀继续某个会话；加 --fork 则在副本里继续
+tokencode runtime                   # 容器模式：运行 $FREEHAND_SESSION 里布置好的会话
+```
+
+`--model`、`--effort`、`--provider {openai-responses,anthropic,openai-chat}`、`--api-base`、`--api-key-env` 的用法
+与 `freehand` 相同。围绕会话的命令也与 `freehand` 一致，每个都支持 `--help`：
+
+```
+tokencode login [SERVICE]           # 用 ChatGPT 登录，或保存 API Key（openai、anthropic、openrouter 等）
+tokencode logout [SERVICE]          # 退出登录（吊销刷新令牌），或删除已保存的 Key
+tokencode status                    # 当前登录身份、已有的 Key、新会话使用的配置
+tokencode models [--sync]           # 服务商提供的模型；--sync 从目录同步价格和上下文窗口
+tokencode sessions [list|export|rm] # 本目录的会话（--all 为全部）；可导出为 Markdown 或 --html
+tokencode trace [ID] [--verify]     # 根据调用记录重建某个会话的模型调用
+tokencode stats [--by-model]        # Token 用量及按 API 价格估算的费用（FreeHand、Codex、Claude Code）
+tokencode mcp [list|add|remove|tools|call]
+tokencode skills                    # 在此处启动的会话会被告知的 skills
+```
+
+## 与 FreeHand 兼容
+
+`tokencode` 把会话存在与 FreeHand 相同的位置：`$FREEHAND_HOME/sessions/`（默认 `~/.freehand`），文件和写法也相同：
+`prompt.md`、`config.json`、`session.json`、`transcript.json`、`log/journal.jsonl`、`.state/meta.json`，调用记录在
+`$FREEHAND_HOME/trace/`。`freehand` 和 `tokencode` 可以互相接续对方的会话，FreeHand 的调用记录读取器能重建
+`tokencode` 记录的每一个请求。两者读取同一份 `config.json` 设置、连接配置、受信任目录、hooks、skills 和 MCP 服务器
+列表，并共用 `auth.json` 里的登录状态和已保存的 Key（ChatGPT 令牌由先发现它到期的一方刷新）。提示信息里指向命令的
+地方，FreeHand 写 `freehand`，这里写 `tokencode`（如 `tokencode login`）。
+
+## 已移植的部分
+
+- 运行循环及全部停止条件（最大轮数、最大费用、上下文已满、拒答、用量上限、连续三次空回复），请求、流和连接三层的
+  重试与退避，HTTP 400 修复（未配对的工具调用、被拒的图片、被拒的推理内容、被拒的对话编辑回退到上一次被接受的
+  版本），框架提示与状态行，日志，会话锁，以及 Ctrl-C。
+- 基于 HTTP 和 SSE 的三种服务商接口：OpenAI Responses、Anthropic Messages（直接按协议实现，行为与官方 SDK 的流式
+  助手一致）以及兼容 OpenAI 的 Chat Completions，包括各厂商的特殊处理。
+- 上下文压缩、调用记录、进度提醒、Shell 环境策略、用户 hooks、定价与费用。
+- 会话首条消息的上下文：环境、`AGENTS.md` 文件、skills、MCP 服务器、目录信任。
+- 基于 stdio 和 streamable HTTP 的 MCP 客户端，持久化的 stdio 服务器由后台守护进程通过权限为 0600 的 Unix 套接字
+  维持；用户命令以库的形式提供。
+- 用 ChatGPT 登录（PKCE 加本地回环回调、刷新、吊销）和保存 API Key，连接配置，模型缓存与目录同步，会话导出为
+  Markdown 和 HTML，调用记录读取器，用量统计。
+
+`PORTING.tsv` 列出了 FreeHand 的每个模块、它的状态以及未包含的内容。
+
+## 与 FreeHand 对比验证
+
+`tests/differential/diff.py` 让 FreeHand 和 `tokencode` 面对同一个按脚本应答的模型 API（FreeHand 自带的假服务），
+比较每个请求、对话记录、`meta.json`、日志、退出码、stdout 和 `--json` 事件；它还会让两者交替接续同一个会话，并用
+FreeHand 的读取器检查 `tokencode` 的调用记录。其中一个场景只运行 `tokencode`，覆盖所有命令族：首条消息里带一个 skill
+和一个 MCP 服务器，通过 `tokencode mcp call` 调用工具，然后对该会话执行 `sessions`、`trace --verify` 和 `stats`。
+
+```
+cargo build && cargo test      # 单元测试，以及 tokencode 对假的 MCP、认证、模型服务和期望输出的测试
+python3 tests/differential/diff.py --freehand PATH/TO/FreeHand --python PATH/TO/venv/bin/python --tokencode target/debug/tokencode
+FREEHAND=PATH/TO/venv/bin/freehand tests/differential/mcp_cmp.sh   # 逐条比较 mcp 和 skills 的输出
+scripts/regen_golden.sh PATH/TO/venv/bin/freehand && git diff tests/golden   # 期望输出仍与 FreeHand 一致
+python3 scripts/gen_pricing.py --check                             # 价格表仍与 FreeHand 一致
+```
+
+所用的 Python 需要装有 FreeHand（`uv pip install -e PATH/TO/FreeHand`）。
+
+## 构建
+
+```
+cargo build --release
+cargo zigbuild --release --target aarch64-unknown-linux-musl   # 静态链接，不依赖 OpenSSL：约 2.7 MB
+cargo zigbuild --release --target x86_64-unknown-linux-musl    # 约 3.1 MB
+```
+
+## 许可
+
+MIT，见 `LICENSE`。TokenCode 派生自 FreeHand（© Microsoft Corporation），其 MIT 许可保留在 `LICENSE-FreeHand`；
+`src/prompt.md` 是 FreeHand 的系统提示词，未作改动。
