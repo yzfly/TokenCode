@@ -6,9 +6,9 @@ Rust로 작성한 터미널 코딩 에이전트입니다. 대화를 모델에 �
 대화에 덧붙이는 하나의 루프로 동작합니다. Microsoft [FreeHand](https://github.com/microsoft/FreeHand)(MIT)의 Rust
 구현이며 약 3 MB의 정적 바이너리 하나로 빌드되므로, 샌드박스에 Python이 없어도 실행됩니다.
 
-`tokencode`는 터미널에서 대화형 세션을 열고, `tokencode -p`는 헤드리스로 실행됩니다. 웹 인터페이스와 그 백그라운드
-서버, `doctor`·`gc`·`update`·`check` 명령, WebSocket을 통한 실행 중 개입은 아직 이식되지 않았습니다. FreeHand 각
-모듈의 상태는 `PORTING.tsv`에 있습니다.
+`tokencode`는 터미널에서 대화형 세션을 열고, `tokencode -p`는 헤드리스로 실행되며, `tokencode web`은 브라우저에서 웹
+인터페이스를 제공합니다. 데스크톱 앱용 백그라운드 서버, `doctor`·`gc`·`update`·`check` 명령, WebSocket을 통한 실행 중
+개입은 아직 이식되지 않았습니다. FreeHand 각 모듈의 상태는 `PORTING.tsv`에 있습니다.
 
 ```
 tokencode                           # 대화형 세션 (`tokencode "task"`는 첫 메시지를 보냄. -c, --resume도 가능)

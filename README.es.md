@@ -7,9 +7,10 @@ llamadas a la herramienta `bash` que este hace y añade los resultados. Es la im
 [FreeHand](https://github.com/microsoft/FreeHand) (MIT), de Microsoft, y se compila en un único binario estático de unos
 3 MB, de modo que un sandbox no necesita Python para ejecutarlo.
 
-`tokencode` abre la sesión interactiva en la terminal; `tokencode -p` funciona sin interfaz. La interfaz web y su
-servidor en segundo plano, los comandos `doctor`, `gc`, `update` y `check`, y la intervención a mitad de turno por WebSocket aún no
-están portados; `PORTING.tsv` recoge el estado de cada módulo de FreeHand.
+`tokencode` abre la sesión interactiva en la terminal, `tokencode -p` funciona sin interfaz y `tokencode web` sirve la
+interfaz web en un navegador. El servidor en segundo plano para la aplicación de escritorio, los comandos `doctor`, `gc`,
+`update` y `check`, y la intervención a mitad de turno por WebSocket aún no están portados; `PORTING.tsv` recoge el estado
+de cada módulo de FreeHand.
 
 ```
 tokencode                           # la sesión interactiva (`tokencode "task"` envía un primer mensaje; -c, --resume)
