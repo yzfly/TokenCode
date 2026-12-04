@@ -74,6 +74,8 @@ impl Outcome {
 /// A display of what the agent does: model calls, streamed text, tools, edits, retries, log lines.
 pub type Observer = Box<dyn FnMut(&str, &Value)>;
 
+pub type Inbox = std::sync::Arc<std::sync::Mutex<Vec<(String, Vec<Value>)>>>;
+
 /// The parts of the agent a request in flight writes to.
 struct Wire {
     trace: Trace,
@@ -147,7 +149,10 @@ pub struct Agent {
     /// The estimated context after an edit, until a request reports usage.
     context_est: Option<i64>,
     /// Harness notes queued for the next turn.
-    notes: Vec<String>,
+    pub notes: Vec<String>,
+    /// Messages sent while a turn runs, with their image parts, delivered before the model's next step. Shared so
+    /// another thread can add to it while the turn runs.
+    pub inbox: Inbox,
     pub meta: Map<String, Value>,
     wire: Wire,
     summary_request: Option<SummaryRequest>,
@@ -229,6 +234,7 @@ impl Agent {
             edited_pending: false,
             context_est: None,
             notes: Vec::new(),
+            inbox: Inbox::default(),
             meta: meta.as_object().cloned().unwrap_or_default(),
             wire: Wire {
                 trace: Trace::open(&trace_dir(root)),
@@ -1231,6 +1237,11 @@ impl Agent {
 
     /// Adds the person's message and runs one turn (the next message of a resumed session).
     pub fn submit(&mut self, text: &str) -> Result<Outcome, Stop> {
+        self.submit_parts(text, Vec::new())
+    }
+
+    /// `submit` with image parts (`input_image`) after the text.
+    pub fn submit_parts(&mut self, text: &str, images: Vec<Value>) -> Result<Outcome, Stop> {
         let _lock = self.session_lock().map_err(|e| Stop::Model(ModelError::new(0, e)))?;
         if cancel::requested() {
             return Err(Stop::Cancelled);
@@ -1238,8 +1249,10 @@ impl Agent {
         self.sync();
         self.load_transcript_if_edited("between turns");
         self.flush_notes();
-        self.items.push(self.provider.user_text(text));
-        self.journal("user", json!({"text": text, "images": 0}));
+        let count = images.len();
+        let parts = std::iter::once(json!({"type": "input_text", "text": text})).chain(images).collect();
+        self.items.push(self.provider.user(parts));
+        self.journal("user", json!({"text": text, "images": count}));
         self.meta.insert("status".into(), json!("running"));
         self.save_transcript(true);
         let outcome = self.run_turn(true)?;
@@ -1253,8 +1266,28 @@ impl Agent {
         Ok(outcome)
     }
 
+    /// Between turns: something the person shares without asking for a turn (`!command`).
+    pub fn add_user_context(&mut self, text: &str) {
+        self.load_transcript_if_edited("between turns");
+        self.items.push(self.provider.user_text(text));
+        self.journal("user", json!({"text": text, "context_only": true}));
+        self.save_transcript(true);
+    }
+
+    /// Keeps a whole message for the model's next step.
+    pub fn queue_message(&self, text: &str, images: Vec<Value>) {
+        self.inbox.lock().unwrap_or_else(|e| e.into_inner()).push((text.to_string(), images));
+    }
+
+    /// Queued messages with their image parts, in delivery order.
+    pub fn take_pending(&self, limit: Option<usize>) -> Vec<(String, Vec<Value>)> {
+        let mut inbox = self.inbox.lock().unwrap_or_else(|e| e.into_inner());
+        let n = limit.unwrap_or(inbox.len()).min(inbox.len());
+        inbox.drain(..n).collect()
+    }
+
     /// Takes up what another process did with this session since this one last saved it.
-    fn sync(&mut self) -> bool {
+    pub fn sync(&mut self) -> bool {
         let theirs = read_json(&self.state_dir.join("meta.json")).and_then(|m| m["transcript_sha"].as_str().map(str::to_string));
         let Some(theirs) = theirs.filter(|t| !t.is_empty() && *t != self.transcript_sha) else { return false };
         match fs::read(self.h.join("transcript.json")) {
@@ -1391,6 +1424,13 @@ impl Agent {
             }
             self.load_transcript_if_edited("before the call");
             self.flush_notes();
+            for (text, images) in self.take_pending(None) {
+                let count = images.len();
+                let parts = std::iter::once(json!({"type": "input_text", "text": text})).chain(images.iter().cloned()).collect();
+                self.items.push(self.provider.user(parts));
+                self.journal("user", json!({"text": text, "queued": true, "images": count}));
+                self.observe("delivered", json!({"text": text, "images": images}));
+            }
             let turn = self.turn() + 1;
             self.set_turn(turn);
             if !overflow_compacted {
