@@ -30,6 +30,7 @@ mod shellenv;
 mod skills;
 mod snapshots;
 mod stats;
+mod terminals;
 mod tracecmd;
 mod usercommands;
 mod wberror;
