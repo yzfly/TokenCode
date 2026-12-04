@@ -500,7 +500,7 @@
     "Search in the sidebar": "在侧栏中搜索", "Start without a project": "不属于任何项目",
     "A folder on this machine to work in, as a path.": "这台机器上的工作文件夹，填写路径。",
     "Wrap lines": "自动换行", "Unwrap lines": "取消换行", "Copy code": "复制代码", "Copied": "已复制",
-    "in that turn": "在那一轮中",
+    "in that turn": "在那一轮中", "now": "刚刚", "Show in folder": "在文件夹中显示",
   });
   patterns.push(
     [/^Menu of (.+)$/, "$1 的菜单"], [/^Comment on line (\d+)$/, "评论第 $1 行"],

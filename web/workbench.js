@@ -2130,6 +2130,7 @@
       const node = document.querySelector(selector); if (node) node.textContent = tr(...labels);
     }
     input.placeholder = tr("Ask anything, or describe a task", "问个问题，或描述你想完成的任务");
+    $("title").title = tr("Rename (Enter or F2)", "重命名（Enter 或 F2）");
     if (!view.state?.title && !$("title").isContentEditable) $("title").textContent = tr("New conversation", "新建会话");
     window.freehandLanguage?.(prefs.language);
   }

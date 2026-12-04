@@ -225,7 +225,7 @@ dialog p, .lede, .empty-note, .none { text-wrap: pretty; }
 .code.wrap .dl { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* what a finger can hit */
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 600px) {
   .new kbd, .nav-action kbd, #quick kbd, .primary-nav kbd { display: none; }
   .pop button, .menu button, .list button, .palette-option { min-height: 44px; }
   .pop.models .seg button { min-height: 38px; }
