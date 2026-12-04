@@ -227,7 +227,21 @@ dialog p, .lede, .empty-note, .none { text-wrap: pretty; }
 /* what a finger can hit */
 @media (pointer: coarse), (max-width: 600px) {
   .new kbd, .nav-action kbd, #quick kbd, .primary-nav kbd { display: none; }
-  .pop button, .menu button, .list button, .palette-option { min-height: 44px; }
+  .pop button, .pop [role="menuitem"], .menu button, .list button, .palette-option { min-height: 44px; }
+  .pop.projects-menu button { min-height: 44px; }
+  .new, .nav-action { min-height: 44px; }
+  #settings { min-height: 40px; }
+  .foot .act { min-width: 36px; min-height: 36px; }
+  #composer .bar .chip { min-height: 36px; }
+  .drawer-tabs button { min-height: 36px; }
+  #drawer .btn, #drawer .quiet, #drawer-body .btn { min-height: 36px; }
+  .overview-terminal kbd, .pop kbd, dialog .btn kbd { display: none; }
+  .switch::before { content: ""; position: absolute; inset: -10px -6px; }
+  dialog.settings .seg button, dialog.settings .usage-head .seg button { height: 36px; min-width: 44px; }
+  dialog.settings .seg button.glyph { width: 44px; }
+  dialog.settings select { min-height: 40px; }
+  .proj-head { min-height: 44px; }
+  #log .chip.files { min-height: 36px; }
   .pop.models .seg button { min-height: 38px; }
   dialog .choices button, .setup .choices button { min-height: 46px; }
   dialog .row .btn, dialog .btn { min-height: 42px; }
@@ -242,6 +256,13 @@ dialog p, .lede, .empty-note, .none { text-wrap: pretty; }
 /* phones: dialogs rise from the bottom as sheets, settings fills the screen; both clear the notch and the home bar */
 @media (max-width: 600px) {
   #head { padding-top: max(8px, env(safe-area-inset-top)); }
+  /* a long title would cut its "archived" mark off, so the mark moves up beside the project's name */
+  :root #head h1.archived::after, :root:lang(zh-CN) #head h1.archived::after { content: none; }
+  .head-context:has(h1.archived) #crumb:empty { display: block; }
+  .head-context:has(h1.archived) #crumb::after { content: " · archived"; }
+  :root:lang(zh-CN) .head-context:has(h1.archived) #crumb::after { content: " · 已归档"; }
+  .head-context:has(h1.archived) #crumb:empty::after { content: "archived"; }
+  :root:lang(zh-CN) .head-context:has(h1.archived) #crumb:empty::after { content: "已归档"; }
   #dock { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   #side { padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   #drawer { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }

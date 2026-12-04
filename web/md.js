@@ -870,6 +870,14 @@ const langOf = (path) => {
   return EXT_LANG[name] || EXT_LANG[name.split(".").pop()] || "";
 };
 
+// a style attribute in markup is refused by the page's content policy, so the width is set on the node afterwards
+function showDiff(node, patch, split = false) {
+  node.innerHTML = diffHtml(patch, split);
+  for (const body of node.querySelectorAll(".d-body[data-split-width]")) {
+    body.style.setProperty("--split-width", body.dataset.splitWidth + "ch");
+  }
+}
+
 function diffHtml(patch, split = false) {
   const files = [];
   let current = null;
@@ -927,7 +935,7 @@ function diffHtml(patch, split = false) {
     const width = f.rows.reduce((longest, line) => Math.max(longest, [...line.slice(1)]
       .reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 2 : 1), 0)), 12) + 10;
     return `<details class="d-file" data-path="${esc(f.path)}" open><summary>${fileIcon(f.path)}${esc(f.path)}`
-      + `</summary><div class="d-body${split ? " split" : ""}" style="--split-width:${width}ch">`
+      + `</summary><div class="d-body${split ? " split" : ""}" data-split-width="${width}">`
       + `${rows.join("")}</div></details>`;
   }).join("");
 }

@@ -206,6 +206,11 @@ function notice(text, { copyDiag = false } = {}) {
   const box = $("notice");
   box.replaceChildren();
   if (!text) { box.hidden = true; return; }
+  // on a phone the sidebar covers the conversation, and the notice with it
+  if ($("app").classList.contains("nav") && matchMedia("(max-width: 760px)").matches) {
+    $("app").classList.remove("nav");
+    drawSideButtons();
+  }
   box.append(el("span", "", text));
   const close = el("button", "icon close", "✕");
   close.type = "button";
@@ -1062,7 +1067,7 @@ function filesChip(ev) {
   const deleted = ev.files.reduce((n, f) => n + (f.deleted || 0), 0);
   const chip = el("button", "chip files");
   chip.type = "button";
-  chip.append(icon("pencil"), el("span", "", plural(ev.files.length, "file") + " changed"),
+  chip.append(icon("pencil"), el("span", "", T(plural(ev.files.length, "file") + " changed")),
               el("span", "plus", `+${added}`), el("span", "minus", `−${deleted}`));
   chip.addEventListener("click", () => showChanges(ev.commit, ev.to));
   return chip;
@@ -4449,7 +4454,7 @@ function drawChanges(preserve = true) {
                 commit ? " in that turn" : ` ${since(data.label)}`);
     const list = el("div", "d-list");
     const diff = el("div", "diff" + (diffPreferences.wrap ? " wrap" : ""));
-    diff.innerHTML = diffHtml(data.patch, diffPreferences.split);
+    showDiff(diff, data.patch, diffPreferences.split);
     diff.querySelectorAll(".d-file").forEach((n) => {
       n.open = !folded.has(n.dataset.path);
       n.querySelector(".d-body").scrollLeft = horizontal.get(n.dataset.path) || 0;
@@ -4548,7 +4553,7 @@ const undo = guard(async () => {
   const data = await api(at("changes"));
   if (data.off) { notice(data.off); return; }
   if (!data.files.length) { toast("no file has changed since your last message"); return; }
-  const verbs = { A: "remove ", M: "restore", D: "restore" };
+  const verbs = { A: T("remove") === "remove" ? "remove " : T("remove"), M: T("restore"), D: T("restore") };
   const lines = data.files.map((f) => `${verbs[f.status] || f.status}  ${f.path}`);
   const listing = el("div", "files-list", lines.join("\n"));
   listing.style.whiteSpace = "pre";

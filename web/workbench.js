@@ -517,7 +517,7 @@
               untracked: file.index === "?" ? "1" : "0" }, sid);
             if (!active(body)) return;
             // coloured as the conversation's diffs are, and opened with the file rather than below the fold
-            patch.innerHTML = diff.patch ? diffHtml(diff.patch) : "";
+            if (diff.patch) showDiff(patch, diff.patch); else patch.innerHTML = "";
             if (!diff.patch) patch.textContent = tr("No textual difference.", "没有文本差异。");
             if (diff.cut) patch.append(text(tr("Diff truncated", "差异已截断")));
             list.querySelectorAll(".wb-row").forEach((r) => r.classList.toggle("on", r.dataset.path === file.path));
@@ -1991,7 +1991,7 @@
       language.setAttribute("aria-label", "Language");
       body.append(el("h3", "", tr("Appearance", "外观")),
         card(tr("Theme", "主题"), tr("System follows your computer's light or dark setting",
-          "“系统”跟随电脑的浅色或深色设置"), seg([["system", tr("System", "系统"), "monitor"],
+          "“系统”跟随设备的浅色或深色设置"), seg([["system", tr("System", "系统"), "monitor"],
           ["light", tr("Light", "浅色"), "sun"], ["dark", tr("Dark", "深色"), "moon"]], themeNow, async (choice) => {
           applyTheme(choice);                           // at once, before the server has it
           try { await api("/api/settings", { key: "web_theme", value: choice, ...locationBody() }); }
