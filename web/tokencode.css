@@ -200,9 +200,9 @@ dialog { border-radius: 20px; }
 .palette-option.on { background: var(--accent-soft); }
 
 /* ---- finer details ---- */
-.btn.ink, dialog:not(.settings):not(.rewind-dialog) .row .btn.ink, dialog.settings .btn.ink, dialog.settings .btn.primary {
+.btn.ink, .panel-empty .btn.ink, dialog:not(.settings):not(.rewind-dialog) .row .btn.ink, dialog.settings .btn.ink, dialog.settings .btn.primary {
   background: var(--grad); border-color: transparent; color: #fff; }
-.btn.ink:hover, dialog:not(.settings):not(.rewind-dialog) .row .btn.ink:hover, dialog.settings .btn.ink:hover,
+.btn.ink:hover, .panel-empty .btn.ink:hover, dialog:not(.settings):not(.rewind-dialog) .row .btn.ink:hover, dialog.settings .btn.ink:hover,
 dialog.settings .btn.primary:hover { background: var(--grad); filter: brightness(1.07); opacity: 1; }
 :root[data-theme="dark"] .btn.ink, :root[data-theme="dark"] dialog .row .btn.ink { color: #fff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.ink { color: #fff; } }
