@@ -87,6 +87,23 @@ cargo zigbuild --release --target aarch64-unknown-linux-musl   # 静态链接，
 cargo zigbuild --release --target x86_64-unknown-linux-musl    # 约 5.6 MB
 ```
 
+### macOS 应用
+
+`desktop/macos/` 是原生 macOS 应用：用一个窗口承载网页界面。应用自带 `tokencode` 二进制，打开时在本机空闲端口上启动
+`tokencode web`，退出时一并关闭。它和命令行读同一个 `~/.freehand`，会话、登录和设置是共用的。
+
+选择文件夹、保存文件和上传走系统面板，外部链接在默认浏览器里打开，回复完成时可以发系统通知。菜单随系统语言显示中文或英文：
+⌘N 新建会话、⌘O 打开文件夹、⌘, 设置、⌘K 搜索与命令、⌘B 侧栏、⌘F 在会话中查找，以及 TokenCode › 重启服务。
+
+```
+desktop/macos/build.sh                                            # 生成 build/TokenCode.app，临时签名
+CODESIGN_IDENTITY="Developer ID Application: NAME (TEAMID)" desktop/macos/build.sh   # 用于分发的签名
+open desktop/macos/build/TokenCode.app
+```
+
+构建需要 macOS 12 或更高版本、Xcode 命令行工具和 Rust。临时签名只够在构建它的这台 Mac 上使用；
+发给别人的应用需要 Developer ID 签名和 Apple 公证。
+
 ## 许可
 
 MIT，见 `LICENSE`。TokenCode 派生自 FreeHand（© Microsoft Corporation），其 MIT 许可保留在 `LICENSE-FreeHand`；

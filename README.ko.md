@@ -89,6 +89,25 @@ cargo zigbuild --release --target aarch64-unknown-linux-musl   # 정적 링크, 
 cargo zigbuild --release --target x86_64-unknown-linux-musl    # 약 5.6 MB
 ```
 
+### macOS 앱
+
+`desktop/macos/`는 네이티브 macOS 앱으로, 웹 인터페이스를 창 하나에 담습니다. `tokencode` 바이너리를 함께 담고 있으며,
+열릴 때 비어 있는 로컬 포트에서 `tokencode web`을 시작하고 종료할 때 함께 끕니다. 명령줄과 같은 `~/.freehand`를
+읽으므로 세션, 로그인, 설정을 공유합니다.
+
+폴더 선택, 파일 저장, 업로드는 시스템 패널을 쓰고, 외부 링크는 기본 브라우저에서 열리며, 응답이 끝나면 알림을
+보낼 수 있습니다. 메뉴는 시스템 언어에 따라 영어 또는 중국어입니다: ⌘N 새 세션, ⌘O 폴더 열기, ⌘, 설정,
+⌘K 검색과 명령, ⌘B 사이드바, ⌘F 세션에서 찾기, TokenCode › Restart Service.
+
+```
+desktop/macos/build.sh                                            # build/TokenCode.app 생성, 임시 서명
+CODESIGN_IDENTITY="Developer ID Application: NAME (TEAMID)" desktop/macos/build.sh   # 배포용 서명
+open desktop/macos/build/TokenCode.app
+```
+
+빌드에는 macOS 12 이상, Xcode 명령줄 도구, Rust가 필요합니다. 임시 서명은 앱을 빌드한 Mac에서만 충분합니다.
+다른 사람에게 주는 앱에는 Developer ID 서명과 Apple 공증이 필요합니다.
+
 ## 라이선스
 
 MIT이며 `LICENSE`를 참고하세요. TokenCode는 FreeHand(© Microsoft Corporation)에서 파생되었고, 그 MIT 라이선스는

@@ -90,6 +90,25 @@ cargo zigbuild --release --target aarch64-unknown-linux-musl   # 静的リンク
 cargo zigbuild --release --target x86_64-unknown-linux-musl    # 約 5.6 MB
 ```
 
+### macOS アプリ
+
+`desktop/macos/` はネイティブの macOS アプリで、Web UI を 1 つのウィンドウに収めます。`tokencode` バイナリを同梱し、
+起動時に空いているローカルポートで `tokencode web` を開始し、終了時に停止します。コマンドラインと同じ `~/.freehand`
+を読むため、セッション、サインイン、設定は共通です。
+
+フォルダーの選択、ファイルの保存、アップロードはシステムのパネルを使い、外部リンクは既定のブラウザーで開き、
+返信の完了時に通知を出せます。メニューはシステムの言語に応じて英語または中国語です：⌘N 新規セッション、
+⌘O フォルダーを開く、⌘, 設定、⌘K 検索とコマンド、⌘B サイドバー、⌘F セッション内検索、TokenCode › Restart Service。
+
+```
+desktop/macos/build.sh                                            # build/TokenCode.app を生成、アドホック署名
+CODESIGN_IDENTITY="Developer ID Application: NAME (TEAMID)" desktop/macos/build.sh   # 配布用の署名
+open desktop/macos/build/TokenCode.app
+```
+
+ビルドには macOS 12 以降、Xcode コマンドラインツール、Rust が必要です。アドホック署名はビルドした Mac でのみ
+使えます。他の人に渡すアプリには Developer ID 署名と Apple の公証が必要です。
+
 ## ライセンス
 
 MIT（`LICENSE` を参照）。TokenCode は FreeHand（© Microsoft Corporation）から派生しており、その MIT ライセンスは

@@ -99,6 +99,27 @@ cargo zigbuild --release --target aarch64-unknown-linux-musl   # estático, sin 
 cargo zigbuild --release --target x86_64-unknown-linux-musl    # unos 5,6 MB
 ```
 
+### Aplicación para macOS
+
+`desktop/macos/` es una aplicación nativa de macOS: una ventana alrededor de la interfaz web. Lleva su propio binario
+`tokencode`, inicia `tokencode web` en un puerto local libre al abrirse y lo detiene al salir. Lee el mismo `~/.freehand`
+que la línea de comandos, así que las sesiones, el inicio de sesión y los ajustes son compartidos.
+
+Elegir una carpeta, guardar un archivo y subir archivos usan los paneles del sistema, los enlaces a otros sitios se
+abren en el navegador predeterminado y una respuesta terminada puede enviar una notificación. Los menús están en inglés
+o en chino según el idioma del sistema: ⌘N nueva sesión, ⌘O abrir carpeta, ⌘, ajustes, ⌘K búsqueda y comandos,
+⌘B barra lateral, ⌘F buscar en la sesión y TokenCode › Restart Service.
+
+```
+desktop/macos/build.sh                                            # genera build/TokenCode.app, firma ad hoc
+CODESIGN_IDENTITY="Developer ID Application: NAME (TEAMID)" desktop/macos/build.sh   # firmada para distribuir
+open desktop/macos/build/TokenCode.app
+```
+
+La compilación necesita macOS 12 o posterior, las herramientas de línea de comandos de Xcode y Rust. La firma ad hoc
+basta en el Mac que compiló la aplicación; una aplicación que se entrega a otras personas necesita una firma
+Developer ID y la notarización de Apple.
+
 ## Licencia
 
 MIT, véase `LICENSE`. TokenCode deriva de FreeHand, © Microsoft Corporation, cuya licencia MIT se conserva en
