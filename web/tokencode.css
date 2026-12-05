@@ -82,7 +82,7 @@ select:focus-visible, .find input:focus, dialog input:focus, dialog textarea:foc
 /* ---- the sidebar ---- */
 #side { border-right: 0; padding: 14px 12px 12px; }
 .brand { padding: 4px 2px 14px 8px; }
-.logo img { height: 22px; }
+.logo img { height: 26px; }
 .primary-nav { gap: 2px; margin-bottom: 18px; }
 .new, .nav-action { border-radius: 12px; font-size: 13.5px; }
 /* the way in to a new conversation: a card of its own at the top, the accent on its plus */
