@@ -361,7 +361,14 @@ function watchMenu(pop, anchor) {
     if (pop.contains(event.target) || anchor.contains(event.target) || (trigger && sameMenu(trigger))) return;
     closeMenus();
   };
+  const width = innerWidth;
   const resized = () => {
+    // an on-screen keyboard changes only the height: the menu it is typing into stays
+    if (innerWidth === width && matchMedia("(pointer: coarse)").matches) {
+      if (pop._place) pop._place();
+      else pop.style.top = `${Math.max(8, Math.min(pop.offsetTop, innerHeight - pop.offsetHeight - 8))}px`;
+      return;
+    }
     if (pop.contains(document.activeElement)) leaveMenu(); else closeMenus();
   };
   pop._cleanup = () => {
@@ -3193,7 +3200,7 @@ function pickProject(anchor) {
   pop.style.top = `${below ? box.bottom + 6 : Math.max(box.top - pop.offsetHeight - 6, 8)}px`;
   growFrom(pop, box, left, below);
   mark();
-  (searchable ? search : pop).focus({ preventScroll: true });
+  (searchable && !matchMedia("(pointer: coarse)").matches ? search : pop).focus({ preventScroll: true });
   watchMenu(pop, anchor);
   return pop;
 }
@@ -4302,7 +4309,8 @@ function pickModelAndEffort() {
     growFrom(pop, box, left, below);
   };
   place();
-  search.focus({ preventScroll: true });
+  pop._place = place;
+  if (!matchMedia("(pointer: coarse)").matches) search.focus({ preventScroll: true });
   watchMenu(pop, anchor);
   prefetchModels().then(() => { if (pop.isConnected) { draw(); place(); } });
 }
