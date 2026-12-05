@@ -1,5 +1,5 @@
-/* The opening animation: on the page's own background, light or dark, the mark is written the way the film writes
-   it, one pen stroke from the tail to the end of the bar, the name is wiped in beside it, and the whole logo then
+/* The opening animation: on the page's own background, light or dark, the mark pops in, the name is wiped in
+   beside it, and the whole logo then
    flies to the sidebar's logo and becomes it. Once per window: a reload in the same tab goes straight to the app.
    A click or a key cuts it short. */
 (function splash() {
@@ -33,14 +33,12 @@
   const out3 = (k) => 1 - Math.pow(1 - k, 3);
   const lerp = (a, b, k) => a + (b - a) * k;
 
-  // milliseconds, after the film's 28.0 to 31.0 s, then the flight to the sidebar
-  const T = { draw: [100, 1600], shift: [1300, 2600], word: [1700, 3000], move: [3300, 4150] };
+  const T = { draw: [100, 650], shift: [750, 1700], word: [950, 2000], move: [2300, 3150] };
 
   fetch("/splash.svg").then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((src) => {
     overlay.innerHTML = src;
     const svg = overlay.querySelector("svg"), mark = svg.querySelector(".mark"), word = svg.querySelector(".word");
-    const markPaths = [...mark.querySelectorAll("path")], wordPath = word.querySelector("path");
-    const MARK_D = markPaths[0].getAttribute("d");
+    const wordPath = word.querySelector("path");
     // the name is uncovered from the left by a soft edge, as in the film
     const defs = svg.querySelector("defs");
     defs.insertAdjacentHTML("beforeend",
@@ -51,16 +49,7 @@
     const wipe = defs.querySelector("#fh-splash-wipe");
     word.setAttribute("mask", "url(#fh-splash-mask)");
 
-    const PEN = window.freehandPen(markPaths[0]);  // pen.js: the mark grows along its one pen stroke
-    let penK = -1;
-    function drawMark(k) {
-      if (k === penK) return;
-      penK = k;
-      const d = k < 1 ? PEN.at(k) : MARK_D;
-      for (const p of markPaths) p.setAttribute("d", d);
-    }
-
-    // While it is written the mark stands alone in the middle, larger; it then steps aside for the name.
+    // While it appears the mark stands alone in the middle, larger; it then steps aside for the name.
     const box = mark.getBBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
     const vb = svg.viewBox.baseVal, DX = vb.x + vb.width / 2 - cx, DY = 23.8, GROW = 1.34;
     /* The name in the ink of the logo for the theme the page is in, the one the sidebar's logo has too, looked at every
@@ -93,10 +82,11 @@
       if (done) return;
       const t = now - start;
       ink();
-      drawMark(io3(seg(t, ...T.draw)));
+      const pop = out3(seg(t, ...T.draw));
+      mark.style.opacity = pop.toFixed(3);
       const sh = 1 - io3(seg(t, ...T.shift));
       mark.setAttribute("transform", `translate(${(DX * sh).toFixed(2)} ${(DY * sh).toFixed(2)}) ` +
-        `translate(${cx} ${cy}) scale(${lerp(1, GROW, sh).toFixed(4)}) translate(${-cx} ${-cy})`);
+        `translate(${cx} ${cy}) scale(${(lerp(1, GROW, sh) * lerp(.7, 1, pop)).toFixed(4)}) translate(${-cx} ${-cy})`);
       const kw = out3(seg(t, ...T.word));
       word.style.opacity = seg(t, T.word[0], T.word[0] + 400).toFixed(3);
       word.setAttribute("transform", `translate(${((1 - kw) * -23).toFixed(2)} 0)`);
@@ -132,6 +122,6 @@
     overlay.addEventListener("pointerdown", skip);
     addEventListener("keydown", skip, { once: true });
     start = performance.now();
-    frame(start);  // the finished mark that was just parsed must not be painted even once
+    frame(start);
   }).catch(finish);
 })();

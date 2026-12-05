@@ -3,7 +3,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="22dp"/>
-            <gradient android:type="linear" android:angle="315" android:startColor="#4E6EF2" android:endColor="#7B5CFF"/>
+            <gradient android:type="linear" android:angle="315" android:startColor="#4F9BFF" android:centerColor="#7461FF" android:endColor="#C56BFF"/>
         </shape>
     </item>
     <item android:drawable="@drawable/ic_mark"/>
