@@ -95,6 +95,30 @@ python3 scripts/gen_pricing.py --check                             # the price t
 
 The Python must have FreeHand installed (`uv pip install -e PATH/TO/FreeHand`).
 
+## Benchmarks
+
+TokenCode and FreeHand 0.1.1 on the same host, model (`gpt-6.2-astra`) and gateway, one attempt per task, December 2026:
+
+| Benchmark | TokenCode | FreeHand (Python) |
+|---|---|---|
+| Terminal-Bench 4, 63 tasks | 60.3%, $1.30/task | 57.1%, $1.74/task |
+| Agents' Last Exam, 71 tasks | 0.760, $0.99/task | 0.739, $0.99/task |
+| AutomationBench, 600 tasks | 55.2% | 54.7%, $0.38/task |
+| Terminal-Bench Science, 70 tasks | 72.9%, $3.15/task | 70.0%, $4.46/task |
+
+On every benchmark the two are level within run-to-run variation. TokenCode with other models:
+
+| Model | Terminal-Bench 4 | Agents' Last Exam |
+|---|---|---|
+| gpt-6.3-astra | 69.8% | 0.776 |
+| gpt-6.2-astra | 60.3% | 0.760 |
+| gpt-6-astra | 55.6% | 0.680 |
+| gpt-6.2-sol | 52.4% | 0.720 |
+| gpt-6.1-sol | 46.0% | 0.664 |
+| DeepSeek 4.1 Flash | 28.6% | 0.691 |
+
+[BENCHMARKS.md](BENCHMARKS.md) has the method, costs, task-by-task differences and caveats.
+
 ## Build
 
 ```

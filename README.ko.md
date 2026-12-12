@@ -81,6 +81,30 @@ python3 scripts/gen_pricing.py --check                             # 가격표�
 
 사용하는 Python에는 FreeHand가 설치되어 있어야 합니다(`uv pip install -e PATH/TO/FreeHand`).
 
+## 벤치마크
+
+2026년 12월, TokenCode와 FreeHand 0.1.1을 같은 호스트, 같은 모델(`gpt-6.2-astra`), 같은 게이트웨이에서 비교했습니다(작업당 1회):
+
+| Benchmark | TokenCode | FreeHand (Python) |
+|---|---|---|
+| Terminal-Bench 4, 63 tasks | 60.3%, $1.30/task | 57.1%, $1.74/task |
+| Agents' Last Exam, 71 tasks | 0.760, $0.99/task | 0.739, $0.99/task |
+| AutomationBench, 600 tasks | 55.2% | 54.7%, $0.38/task |
+| Terminal-Bench Science, 70 tasks | 72.9%, $3.15/task | 70.0%, $4.46/task |
+
+모든 벤치마크에서 두 결과의 차이는 실행 간 편차 범위 안에 있습니다. 다른 모델과 함께 쓴 TokenCode:
+
+| Model | Terminal-Bench 4 | Agents' Last Exam |
+|---|---|---|
+| gpt-6.3-astra | 69.8% | 0.776 |
+| gpt-6.2-astra | 60.3% | 0.760 |
+| gpt-6-astra | 55.6% | 0.680 |
+| gpt-6.2-sol | 52.4% | 0.720 |
+| gpt-6.1-sol | 46.0% | 0.664 |
+| DeepSeek 4.1 Flash | 28.6% | 0.691 |
+
+방법, 비용, 작업별 차이와 주의 사항은 [BENCHMARKS.md](BENCHMARKS.md)(영어)에 있습니다.
+
 ## 빌드
 
 ```
