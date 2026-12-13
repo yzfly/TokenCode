@@ -81,20 +81,26 @@ python3 scripts/gen_pricing.py --check                             # 价格表�
 
 ## 评测
 
-2026 年 12 月的全部结果，每题跑一次。TokenCode 和 FreeHand 原版在同一台机器、同一网关上实测；最后一行是 FreeHand 官方公布的结果。
+2026 年 12 月，每题跑一次。TokenCode 和 FreeHand 0.1.1 在同一台机器、同一模型、同一网关上实测；最后一列是 FreeHand 官方公布的结果。
 
-| Agent and model | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
+| Benchmark | TokenCode, run here | FreeHand, run here | FreeHand, published |
+|---|---|---|---|
+| Model | gpt-6.2-astra | gpt-6.2-astra | GPT-6-astra |
+| Terminal-Bench 4, 63 tasks | 60.3% | 57.1% | 57.1% |
+| Agents' Last Exam, 71 tasks | 0.760 | 0.739 | 67.5% (105 tasks) |
+| AutomationBench, 600 tasks | 55.2% | 54.7% | 49.5% |
+| Terminal-Bench Science, 70 tasks | 72.9% | 70.0% | 63.8% |
+
+本地实测的两者在每个基准上的差距都在单次运行的波动范围内。TokenCode 搭配各个模型的结果（– 表示未测）：
+
+| TokenCode with | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
 |---|---|---|---|---|
-| TokenCode, gpt-6.3-astra | 69.8% | 0.776 | – | – |
-| TokenCode, gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
-| TokenCode, gpt-6-astra | 55.6% | 0.680 | – | – |
-| TokenCode, gpt-6.2-sol | 52.4% | 0.720 | – | – |
-| TokenCode, gpt-6.1-sol | 46.0% | 0.664 | – | – |
-| TokenCode, DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
-| FreeHand original, gpt-6.2-astra (measured) | 57.1% | 0.739 | 54.7% | 70.0% |
-| FreeHand published, GPT-6-astra | 57.1% | 67.5% (105 tasks) | 49.5% | 63.8% |
-
-用同一个模型（`gpt-6.2-astra`）时，TokenCode 与原版在每个基准上的差距都在单次运行的波动范围内。用 FreeHand 公布时所用的 GPT-6-astra 时，TokenCode 的 Terminal-Bench 4 比公布值少过 1 题。– 表示未测。
+| gpt-6.3-astra | 69.8% | 0.776 | – | – |
+| gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
+| gpt-6-astra | 55.6% | 0.680 | – | – |
+| gpt-6.2-sol | 52.4% | 0.720 | – | – |
+| gpt-6.1-sol | 46.0% | 0.664 | – | – |
+| DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
 
 测试方法、费用、逐题差异和注意事项见 [BENCHMARKS.md](BENCHMARKS.md)（英文）。
 

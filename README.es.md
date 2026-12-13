@@ -93,20 +93,26 @@ El Python debe tener FreeHand instalado (`uv pip install -e PATH/TO/FreeHand`).
 
 ## Benchmarks
 
-Todos los resultados, un intento por tarea, diciembre de 2026. TokenCode y el FreeHand original se midieron en el mismo equipo y gateway; la última fila es lo que publicó FreeHand.
+Diciembre de 2026, un intento por tarea. TokenCode y FreeHand 0.1.1 se ejecutaron en el mismo equipo, modelo y gateway; la última columna es lo que publicó FreeHand.
 
-| Agent and model | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
+| Benchmark | TokenCode, run here | FreeHand, run here | FreeHand, published |
+|---|---|---|---|
+| Model | gpt-6.2-astra | gpt-6.2-astra | GPT-6-astra |
+| Terminal-Bench 4, 63 tasks | 60.3% | 57.1% | 57.1% |
+| Agents' Last Exam, 71 tasks | 0.760 | 0.739 | 67.5% (105 tasks) |
+| AutomationBench, 600 tasks | 55.2% | 54.7% | 49.5% |
+| Terminal-Bench Science, 70 tasks | 72.9% | 70.0% | 63.8% |
+
+Las dos ejecuciones propias quedan dentro de la variación entre ejecuciones en todos los benchmarks. TokenCode con cada modelo (– significa no ejecutado):
+
+| TokenCode with | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
 |---|---|---|---|---|
-| TokenCode, gpt-6.3-astra | 69.8% | 0.776 | – | – |
-| TokenCode, gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
-| TokenCode, gpt-6-astra | 55.6% | 0.680 | – | – |
-| TokenCode, gpt-6.2-sol | 52.4% | 0.720 | – | – |
-| TokenCode, gpt-6.1-sol | 46.0% | 0.664 | – | – |
-| TokenCode, DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
-| FreeHand original, gpt-6.2-astra (measured) | 57.1% | 0.739 | 54.7% | 70.0% |
-| FreeHand published, GPT-6-astra | 57.1% | 67.5% (105 tasks) | 49.5% | 63.8% |
-
-Con el mismo modelo (`gpt-6.2-astra`), la diferencia está en todos los benchmarks dentro de la variación entre ejecuciones. Con GPT-6-astra, el modelo con el que publicó FreeHand, TokenCode queda una tarea por debajo en Terminal-Bench 4. – significa no ejecutado.
+| gpt-6.3-astra | 69.8% | 0.776 | – | – |
+| gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
+| gpt-6-astra | 55.6% | 0.680 | – | – |
+| gpt-6.2-sol | 52.4% | 0.720 | – | – |
+| gpt-6.1-sol | 46.0% | 0.664 | – | – |
+| DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
 
 [BENCHMARKS.md](BENCHMARKS.md) (en inglés) describe el método, los costes, las diferencias por tarea y las salvedades.
 

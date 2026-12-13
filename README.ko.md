@@ -83,20 +83,26 @@ python3 scripts/gen_pricing.py --check                             # 가격표�
 
 ## 벤치마크
 
-2026년 12월의 전체 결과이며 작업당 1회 실행했습니다. TokenCode와 FreeHand 원본은 같은 호스트와 게이트웨이에서 측정했고, 마지막 행은 FreeHand가 공개한 결과입니다.
+2026년 12월, 작업당 1회 실행. TokenCode와 FreeHand 0.1.1은 같은 호스트, 같은 모델, 같은 게이트웨이에서 측정했고, 마지막 열은 FreeHand가 공개한 결과입니다.
 
-| Agent and model | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
+| Benchmark | TokenCode, run here | FreeHand, run here | FreeHand, published |
+|---|---|---|---|
+| Model | gpt-6.2-astra | gpt-6.2-astra | GPT-6-astra |
+| Terminal-Bench 4, 63 tasks | 60.3% | 57.1% | 57.1% |
+| Agents' Last Exam, 71 tasks | 0.760 | 0.739 | 67.5% (105 tasks) |
+| AutomationBench, 600 tasks | 55.2% | 54.7% | 49.5% |
+| Terminal-Bench Science, 70 tasks | 72.9% | 70.0% | 63.8% |
+
+여기서 측정한 두 결과의 차이는 모든 벤치마크에서 실행 간 편차 범위 안에 있습니다. 모델별 TokenCode 결과(–는 실행하지 않음):
+
+| TokenCode with | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
 |---|---|---|---|---|
-| TokenCode, gpt-6.3-astra | 69.8% | 0.776 | – | – |
-| TokenCode, gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
-| TokenCode, gpt-6-astra | 55.6% | 0.680 | – | – |
-| TokenCode, gpt-6.2-sol | 52.4% | 0.720 | – | – |
-| TokenCode, gpt-6.1-sol | 46.0% | 0.664 | – | – |
-| TokenCode, DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
-| FreeHand original, gpt-6.2-astra (measured) | 57.1% | 0.739 | 54.7% | 70.0% |
-| FreeHand published, GPT-6-astra | 57.1% | 67.5% (105 tasks) | 49.5% | 63.8% |
-
-같은 모델(`gpt-6.2-astra`)에서는 모든 벤치마크의 차이가 실행 간 편차 범위 안에 있습니다. FreeHand가 공개할 때 쓴 GPT-6-astra로는 TokenCode의 Terminal-Bench 4 결과가 공개값보다 1개 작업 적습니다. –는 실행하지 않음을 뜻합니다.
+| gpt-6.3-astra | 69.8% | 0.776 | – | – |
+| gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
+| gpt-6-astra | 55.6% | 0.680 | – | – |
+| gpt-6.2-sol | 52.4% | 0.720 | – | – |
+| gpt-6.1-sol | 46.0% | 0.664 | – | – |
+| DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
 
 방법, 비용, 작업별 차이와 주의 사항은 [BENCHMARKS.md](BENCHMARKS.md)(영어)에 있습니다.
 
