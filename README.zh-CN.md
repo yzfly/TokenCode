@@ -86,21 +86,23 @@ python3 scripts/gen_pricing.py --check                             # 价格表�
 | Benchmark | TokenCode, run here | FreeHand, run here | FreeHand, published |
 |---|---|---|---|
 | Model | gpt-6.2-astra | gpt-6.2-astra | GPT-6-astra |
-| Terminal-Bench 4, 63 tasks | 60.3% | 57.1% | 57.1% |
-| Agents' Last Exam, 71 tasks | 0.760 | 0.739 | 67.5% (105 tasks) |
-| AutomationBench, 600 tasks | 55.2% | 54.7% | 49.5% |
-| Terminal-Bench Science, 70 tasks | 72.9% | 70.0% | 63.8% |
+| Terminal-Bench 4, 63 tasks | **60.3%** | 57.1% | 57.1% |
+| Agents' Last Exam, 71 tasks | **0.760** | 0.739 | 67.5% (105 tasks) |
+| AutomationBench, 600 tasks | **55.2%** | 54.7% | 49.5% |
+| Terminal-Bench Science, 70 tasks | **72.9%** | 70.0% | 63.8% |
 
 本地实测的两者在每个基准上的差距都在单次运行的波动范围内。TokenCode 搭配各个模型的结果（– 表示未测）：
 
 | TokenCode with | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
 |---|---|---|---|---|
-| gpt-6.3-astra | 69.8% | 0.776 | – | – |
-| gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
+| gpt-6.3-astra | **69.8%** | **0.776** | – | – |
+| gpt-6.2-astra | 60.3% | 0.760 | **55.2%** | **72.9%** |
 | gpt-6-astra | 55.6% | 0.680 | – | – |
 | gpt-6.2-sol | 52.4% | 0.720 | – | – |
 | gpt-6.1-sol | 46.0% | 0.664 | – | – |
 | DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
+
+加粗的是第一张表每行、第二张表每列的最佳结果。
 
 测试方法、费用、逐题差异和注意事项见 [BENCHMARKS.md](BENCHMARKS.md)（英文）。
 

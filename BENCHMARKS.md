@@ -11,22 +11,23 @@ TokenCode and the FreeHand original run here with the same model, and the result
 | Benchmark | TokenCode, run here | FreeHand, run here | FreeHand, published |
 |---|---|---|---|
 | Model | gpt-6.2-astra | gpt-6.2-astra | GPT-6-astra |
-| Terminal-Bench 4, 63 tasks | 60.3%, $1.30/task | 57.1%, $1.74/task | 57.1%, $3.12/task |
-| Agents' Last Exam, 71 tasks | 0.760, $0.99/task | 0.739, $0.99/task | 67.5% on 105 tasks, $1.92/task |
-| AutomationBench, 600 tasks | 55.2% (49.0% in the first run, see below) | 54.7%, $0.38/task | 49.5%, $0.56/task |
-| Terminal-Bench Science, 70 tasks | 72.9%, $3.15/task | 70.0%, $4.46/task | 63.8%, $7.71/task |
+| Terminal-Bench 4, 63 tasks | **60.3%**, $1.30/task | 57.1%, $1.74/task | 57.1%, $3.12/task |
+| Agents' Last Exam, 71 tasks | **0.760**, $0.99/task | 0.739, $0.99/task | 67.5% on 105 tasks, $1.92/task |
+| AutomationBench, 600 tasks | **55.2%** (49.0% in the first run, see below) | 54.7%, $0.38/task | 49.5%, $0.56/task |
+| Terminal-Bench Science, 70 tasks | **72.9%**, $3.15/task | 70.0%, $4.46/task | 63.8%, $7.71/task |
 
 - Each task ran once, so the two run here are level on every benchmark within run-to-run variation.
 - The published results used GPT-6-astra and FreeHand's price list at the time. Its Agents' Last Exam figure
   covers 105 tasks, including Windows, GPU and nested-virtualization ones, so it is not comparable with the 71 run
   here. With GPT-6-astra, TokenCode passed 55.6% of Terminal-Bench 4, one task below the published 57.1%.
 
-TokenCode with each model (– means not run; the original was run with `gpt-6.2-astra` only):
+TokenCode with each model (– means not run; the original was run with `gpt-6.2-astra` only). Bold marks the best
+result in each row of the first table and each column of the second:
 
 | TokenCode with | Terminal-Bench 4, 63 tasks | Agents' Last Exam, 71 tasks | AutomationBench, 600 tasks | Terminal-Bench Science, 70 tasks |
 |---|---|---|---|---|
-| gpt-6.3-astra | 69.8%, about $1.75/task (converted) | 0.776, about $1.51/task (converted) | – | – |
-| gpt-6.2-astra | 60.3%, $1.30/task | 0.760, $0.99/task | 55.2% | 72.9%, $3.15/task |
+| gpt-6.3-astra | **69.8%**, about $1.75/task (converted) | **0.776**, about $1.51/task (converted) | – | – |
+| gpt-6.2-astra | 60.3%, $1.30/task | 0.760, $0.99/task | **55.2%** | **72.9%**, $3.15/task |
 | gpt-6-astra | 55.6%, $2.04/task | 0.680, $1.68/task | – | – |
 | gpt-6.2-sol | 52.4%, $0.39/task | 0.720, $0.25/task | – | – |
 | gpt-6.1-sol | 46.0%, $0.46/task | 0.664, $0.32/task | – | – |
