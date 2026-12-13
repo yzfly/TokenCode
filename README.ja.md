@@ -84,25 +84,20 @@ Python には FreeHand がインストールされている必要があります
 
 ## ベンチマーク
 
-2026 年 12 月、TokenCode と FreeHand 0.1.1 を同じホスト・同じモデル（`gpt-6.2-astra`）・同じゲートウェイで比較しました（各タスク 1 回）：
+2026 年 12 月の全結果（各タスク 1 回）。TokenCode と FreeHand オリジナルは同じホスト・同じゲートウェイで計測し、最後の行は FreeHand が公表した結果です。
 
-| Benchmark | TokenCode | FreeHand (Python) |
-|---|---|---|
-| Terminal-Bench 4, 63 tasks | 60.3%, $1.30/task | 57.1%, $1.74/task |
-| Agents' Last Exam, 71 tasks | 0.760, $0.99/task | 0.739, $0.99/task |
-| AutomationBench, 600 tasks | 55.2% | 54.7%, $0.38/task |
-| Terminal-Bench Science, 70 tasks | 72.9%, $3.15/task | 70.0%, $4.46/task |
+| Agent and model | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
+|---|---|---|---|---|
+| TokenCode, gpt-6.3-astra | 69.8% | 0.776 | – | – |
+| TokenCode, gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
+| TokenCode, gpt-6-astra | 55.6% | 0.680 | – | – |
+| TokenCode, gpt-6.2-sol | 52.4% | 0.720 | – | – |
+| TokenCode, gpt-6.1-sol | 46.0% | 0.664 | – | – |
+| TokenCode, DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
+| FreeHand original, gpt-6.2-astra (measured) | 57.1% | 0.739 | 54.7% | 70.0% |
+| FreeHand published, GPT-6-astra | 57.1% | 67.5% (105 tasks) | 49.5% | 63.8% |
 
-どのベンチマークでも差は実行ごとのばらつきの範囲内です。TokenCode と他のモデルの組み合わせ：
-
-| Model | Terminal-Bench 4 | Agents' Last Exam |
-|---|---|---|
-| gpt-6.3-astra | 69.8% | 0.776 |
-| gpt-6.2-astra | 60.3% | 0.760 |
-| gpt-6-astra | 55.6% | 0.680 |
-| gpt-6.2-sol | 52.4% | 0.720 |
-| gpt-6.1-sol | 46.0% | 0.664 |
-| DeepSeek 4.1 Flash | 28.6% | 0.691 |
+同じモデル（`gpt-6.2-astra`）では、どのベンチマークでも差は実行ごとのばらつきの範囲内です。FreeHand の公表に使われた GPT-6-astra では、TokenCode の Terminal-Bench 4 は公表値より 1 タスク少ない結果でした。– は未実施です。
 
 手法、コスト、タスクごとの差、注意点は [BENCHMARKS.md](BENCHMARKS.md)（英語）にあります。
 

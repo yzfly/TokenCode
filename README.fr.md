@@ -94,25 +94,20 @@ Le Python utilisé doit avoir FreeHand installé (`uv pip install -e PATH/TO/Fre
 
 ## Benchmarks
 
-TokenCode et FreeHand 0.1.1 sur la même machine, le même modèle (`gpt-6.2-astra`) et la même passerelle, un essai par tâche, décembre 2026 :
+Tous les résultats, un essai par tâche, décembre 2026. TokenCode et le FreeHand d'origine ont été mesurés sur la même machine et la même passerelle ; la dernière ligne reprend les résultats publiés par FreeHand.
 
-| Benchmark | TokenCode | FreeHand (Python) |
-|---|---|---|
-| Terminal-Bench 4, 63 tasks | 60.3%, $1.30/task | 57.1%, $1.74/task |
-| Agents' Last Exam, 71 tasks | 0.760, $0.99/task | 0.739, $0.99/task |
-| AutomationBench, 600 tasks | 55.2% | 54.7%, $0.38/task |
-| Terminal-Bench Science, 70 tasks | 72.9%, $3.15/task | 70.0%, $4.46/task |
+| Agent and model | Terminal-Bench 4 | Agents' Last Exam | AutomationBench | Terminal-Bench Science |
+|---|---|---|---|---|
+| TokenCode, gpt-6.3-astra | 69.8% | 0.776 | – | – |
+| TokenCode, gpt-6.2-astra | 60.3% | 0.760 | 55.2% | 72.9% |
+| TokenCode, gpt-6-astra | 55.6% | 0.680 | – | – |
+| TokenCode, gpt-6.2-sol | 52.4% | 0.720 | – | – |
+| TokenCode, gpt-6.1-sol | 46.0% | 0.664 | – | – |
+| TokenCode, DeepSeek 4.1 Flash | 28.6% | 0.691 | – | – |
+| FreeHand original, gpt-6.2-astra (measured) | 57.1% | 0.739 | 54.7% | 70.0% |
+| FreeHand published, GPT-6-astra | 57.1% | 67.5% (105 tasks) | 49.5% | 63.8% |
 
-Sur chaque benchmark, l'écart reste dans la variation d'une exécution à l'autre. TokenCode avec d'autres modèles :
-
-| Model | Terminal-Bench 4 | Agents' Last Exam |
-|---|---|---|
-| gpt-6.3-astra | 69.8% | 0.776 |
-| gpt-6.2-astra | 60.3% | 0.760 |
-| gpt-6-astra | 55.6% | 0.680 |
-| gpt-6.2-sol | 52.4% | 0.720 |
-| gpt-6.1-sol | 46.0% | 0.664 |
-| DeepSeek 4.1 Flash | 28.6% | 0.691 |
+Avec le même modèle (`gpt-6.2-astra`), l'écart reste sur chaque benchmark dans la variation d'une exécution à l'autre. Avec GPT-6-astra, le modèle des résultats publiés par FreeHand, TokenCode a une tâche de moins sur Terminal-Bench 4. – signifie non exécuté.
 
 [BENCHMARKS.md](BENCHMARKS.md) (en anglais) détaille la méthode, les coûts, les écarts tâche par tâche et les réserves.
 

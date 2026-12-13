@@ -6,27 +6,28 @@ terminal and the web interface were added, and was still named `mini`; benchmark
 (`-p` and `runtime`). The Harbor and Agents' Last Exam adapters used are not part of this repository. "Original" is
 FreeHand 0.1.1 (Python) run on the same host, model and gateway.
 
-Both agents with `gpt-6.2-astra`:
+Every run, against FreeHand: the original measured here with `gpt-6.2-astra`, and the results FreeHand published
+with GPT-6-astra (from FreeHand's README).
 
-| Benchmark | TokenCode (Rust) | FreeHand original (Python) | FreeHand published |
-|---|---|---|---|
-| Terminal-Bench 4, 63 tasks | 60.3%, $1.30/task | 57.1%, $1.74/task | 57.1%, $3.12/task |
-| Agents' Last Exam, 71 tasks | 0.760, $0.99/task | 0.739, $0.99/task | 67.5% on 105 tasks, $1.92/task |
-| AutomationBench, 600 tasks | 55.2% (49.0% in the first run, see below) | 54.7%, $0.38/task | 49.5%, $0.56/task |
-| Terminal-Bench Science, 70 tasks | 72.9%, $3.15/task | 70.0%, $4.46/task | 63.8%, $7.71/task |
+| Agent and model | Terminal-Bench 4, 63 tasks | Agents' Last Exam, 71 tasks | AutomationBench, 600 tasks | Terminal-Bench Science, 70 tasks |
+|---|---|---|---|---|
+| TokenCode, gpt-6.3-astra | 69.8%, about $1.75/task (converted) | 0.776, about $1.51/task (converted) | not run | not run |
+| TokenCode, gpt-6.2-astra | 60.3%, $1.30/task | 0.760, $0.99/task | 55.2% (49.0% in the first run, see below) | 72.9%, $3.15/task |
+| TokenCode, gpt-6-astra | 55.6%, $2.04/task | 0.680, $1.68/task | not run | not run |
+| TokenCode, gpt-6.2-sol | 52.4%, $0.39/task | 0.720, $0.25/task | not run | not run |
+| TokenCode, gpt-6.1-sol | 46.0%, $0.46/task | 0.664, $0.32/task | not run | not run |
+| TokenCode, DeepSeek 4.1 Flash | 28.6%, about $0.24/task (converted) | 0.691, about $0.09/task (converted) | not run | not run |
+| FreeHand original, gpt-6.2-astra (measured here) | 57.1%, $1.74/task | 0.739, $0.99/task | 54.7%, $0.38/task | 70.0%, $4.46/task |
+| FreeHand published, GPT-6-astra | 57.1%, $3.12/task | 67.5% on 105 tasks, $1.92/task | 49.5%, $0.56/task | 63.8%, $7.71/task |
 
-Each task ran once, so on every benchmark the two agents are level within run-to-run variation.
-
-TokenCode with other models (AutomationBench and Terminal-Bench Science ran with `gpt-6.2-astra` only):
-
-| Model | Terminal-Bench 4, 63 tasks | Agents' Last Exam, 71 tasks |
-|---|---|---|
-| gpt-6.3-astra | 69.8%, about $1.75/task (converted) | 0.776, about $1.51/task (converted) |
-| gpt-6.2-astra | 60.3%, $1.30/task | 0.760, $0.99/task |
-| gpt-6-astra | 55.6%, $2.04/task | 0.680, $1.68/task |
-| gpt-6.2-sol | 52.4%, $0.39/task | 0.720, $0.25/task |
-| gpt-6.1-sol | 46.0%, $0.46/task | 0.664, $0.32/task |
-| deepseek-flash (DeepSeek 4.1 Flash) | 28.6%, about $0.24/task (converted) | 0.691, about $0.09/task (converted) |
+- With the same model (`gpt-6.2-astra`), host and gateway, TokenCode and the original are level on every benchmark
+  within run-to-run variation: each task ran once.
+- With the model FreeHand published with (GPT-6-astra), TokenCode passed 55.6% of Terminal-Bench 4 against the
+  published 57.1%, a difference of one task. Its Agents' Last Exam score (0.680 on 71 tasks) is not comparable with
+  the published 67.5%, which covers 105 tasks including Windows, GPU and nested-virtualization ones.
+- The original was run with `gpt-6.2-astra` only, and AutomationBench and Terminal-Bench Science with
+  `gpt-6.2-astra` only. Published costs used FreeHand's price list at the time and are not comparable with the
+  measured ones.
 
 "Converted" costs are computed from token counts because the agent's price table has no entry for that model; the
 sections below give the rates used.
@@ -61,15 +62,15 @@ sections below give the rates used.
 Same adapter, host and settings as the gpt-6.2-astra run. gpt-6.2-sol finished 2026-12-06, gpt-6.1-sol 2026-12-07,
 gpt-6-astra 2026-12-09, gpt-6.3-astra 2026-12-12.
 
-| | gpt-6.3-astra | gpt-6.2-astra | gpt-6-astra | gpt-6.2-sol | gpt-6.1-sol | deepseek-flash |
-|---|---|---|---|---|---|---|
-| Tasks run | 63 | 63 | 63 | 63 | 63 | 63 |
-| Valid trials | 63 | 63 | 63 | 63 | 63 | 63 |
-| Passed | 44 | 38 | 35 | 33 | 29 | 18 |
-| Pass rate | 69.8% | 60.3% | 55.6% | 52.4% | 46.0% | 28.6% |
-| Total cost | about $110 (converted) | $81.99 | $128.78 | $24.59 | $28.85 | about $15.20 (converted) |
-| Cost per task | about $1.75 | $1.30 | $2.04 | $0.39 | $0.46 | about $0.24 |
-| Agent time per task | 16 min | about 14 min | 19 min | 15 min | 21 min | 66 min |
+| | TokenCode gpt-6.3-astra | TokenCode gpt-6.2-astra | TokenCode gpt-6-astra | TokenCode gpt-6.2-sol | TokenCode gpt-6.1-sol | TokenCode deepseek-flash | Original gpt-6.2-astra | Published GPT-6-astra |
+|---|---|---|---|---|---|---|---|---|
+| Tasks run | 63 | 63 | 63 | 63 | 63 | 63 | 63 | 63 |
+| Valid trials | 63 | 63 | 63 | 63 | 63 | 63 | 61 | not stated |
+| Passed | 44 | 38 | 35 | 33 | 29 | 18 | 36 | not stated |
+| Pass rate | 69.8% | 60.3% | 55.6% | 52.4% | 46.0% | 28.6% | 57.1% | 57.1% |
+| Total cost | about $110 (converted) | $81.99 | $128.78 | $24.59 | $28.85 | about $15.20 (converted) | $109.62 | not stated |
+| Cost per task | about $1.75 | $1.30 | $2.04 | $0.39 | $0.46 | about $0.24 | $1.74 | $3.12 |
+| Agent time per task | 16 min | about 14 min | 19 min | 15 min | 21 min | 66 min | about 14 min | not stated |
 
 - `deepseek-flash` is DeepSeek 4.1 Flash on the gateway, finished 2026-12-09. The agent's price table has no entry
   for it, so its cost is converted from token counts at $0.15 in, $0.003 cached and $0.60 out per million: 1.88
@@ -120,7 +121,7 @@ working directory path, the date and the path of the MCP command.
 
 ### TokenCode with other models
 
-| Model | Mean score (71 tasks) | Total cost | Cost per task |
+| TokenCode with | Mean score (71 tasks) | Total cost | Cost per task |
 |---|---|---|---|
 | gpt-6.3-astra | 0.776 | about $107 (converted) | about $1.51 |
 | gpt-6.2-astra | 0.760 | $70.05 | $0.99 |
@@ -128,6 +129,8 @@ working directory path, the date and the path of the MCP command.
 | deepseek-flash | 0.691 | about $6.08 (converted) | about $0.09 |
 | gpt-6-astra | 0.680 | $119.33 | $1.68 |
 | gpt-6.1-sol | 0.664 | $23.06 | $0.32 |
+| FreeHand original, gpt-6.2-astra | 0.739 | $70.37 | $0.99 |
+| FreeHand published, GPT-6-astra | 67.5% on 105 tasks | not stated | $1.92 |
 
 - The gpt-6-astra and gpt-6.1-sol runs were interrupted on 2026-12-06 when the gateway budget ran out (HTTP 402).
   The tasks that made no model call (32 and 34) were rerun on 2026-12-07 and the rows merge both parts.
